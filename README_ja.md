@@ -71,6 +71,12 @@
 **書き込み（ローカル → Apple）**
 - ボット経由で作成した予定を指定カレンダーへ書き込みます
 - イベント UID を保存し、以後の照合と重複排除に使います
+- 取り込み元のカレンダーを記録し、変更と削除はそのカレンダーに戻します
+
+**取得方法**
+- 期間内の予定だけを読みます（朝のブリーフィングは 2 日、定期同期は 7 日）。1 回の同期でカレンダーごとに 1 リクエストです
+- 繰り返し予定は 1 件ずつに展開し、件名とメモのカンマ・セミコロン・バックスラッシュ・改行はそのまま保持します
+- WebCal の購読元は読み取り専用です。予定はローカルにだけ反映され、編集や削除は購読元へ書き戻しません
 
 **必要な項目**
 - `username` — Apple ID のメールアドレス
@@ -80,7 +86,11 @@
 
 ### Notion ToDo 同期
 
-Notion の ToDo は朝のブリーフィングに期限カウント付きで表示されます。Maton Gateway 経由で接続します。
+Notion の ToDo は朝のブリーフィングに期限カウント付きで表示されます。リクエストは Notion 公式 API に直接送られ、LLM にはデータベース用のツールが 5 つ公開されます。スキーマの確認、条件付きの検索、最近の ToDo の一覧、ページの作成、プロパティの変更ができます。
+
+- **配信の範囲：** データベースごとに未完了の項目を取得し、既定では 已完成 と 已搁置 を除き、期限が今後 N 日以内または期限なしの項目だけを期限順に N 件まで出します
+- **スキーマの自動判別：** ステータス・タイトル・日付の各プロパティは型と一般的な名称から特定するため、決まったプロパティ名は不要です
+- **書き込み可能な型をすべて網羅：** テキスト、数値、単一選択、複数選択、ステータス、日付、チェックボックス、URL、メール、電話、ユーザー、ファイル、リレーション。数式・集計・作成日時など Notion 側が管理する読み取り専用の値は、理由を示して拒否します
 
 ---
 
@@ -109,10 +119,17 @@ qq:GroupMessage:987654321
 
 ### 3. 任意：Notion
 
-1. [Maton](https://www.maton.ai/) で Notion を接続（OAuth2）し、**Maton API Key** を発行
-2. **外部サービス** の `maton_api_key` に入力し、`notion_db_ids` にデータベースを指定（例：`Tasks:xxx`、`Reading:yyy`）
+1. [notion.so/developers](https://www.notion.so/developers) の **個人アクセストークン** で新規作成し、機能の **Notion API** を選んでトークン（`ntn_` で始まる）をコピー。開発者ツールが空の場合は先に **設定 → 開発者** で開発者機能を有効にしてください
+2. **外部サービス** の `notion_token` に入力し、`notion_databases` にデータベースを 1 行ずつ記入：
 
-> **注意：** Notion のデータは公式 API ではなく第三者ゲートウェイ `gateway.maton.ai` を経由します。`maton_api_key` は同ゲートウェイへ送信され、指定したデータベースのタイトル・ステータス・期限などを読み取ります。
+```
+事務:1a2b3c4d5e6f70819aabbccddeeff001
+読書:2b3c4d5e6f70819aabbccddeeff00102
+```
+
+名称は省略でき、ID だけでも構いません。ID はデータベース URL に含まれる 32 桁の 16 進文字列で、ハイフン付きでもビュー付きの URL でも認識します。
+
+> **注意：** トークンは `api.notion.com` にのみ使われ、リクエストヘッダーには `Notion-Version: 2026-03-11` が付きます。プラグインが読み書きするのは `notion_databases` に並べたデータベースだけです。
 
 ---
 
@@ -164,8 +181,11 @@ qq:GroupMessage:987654321
 
 | 項目 | 型 | 既定値 | 説明 |
 |------|----|--------|------|
-| `maton_api_key` | string | `""` | Maton API Key（Notion に必要） |
-| `notion_db_ids` | list | `[]` | `Task:xxx`、`Reading:yyy` 形式 |
+| `notion_token` | string | `""` | Notion 個人アクセストークン（Notion に必要） |
+| `notion_databases` | list | `[]` | 読み書きするデータベース。1 行に `名称:データベースID`、例：`["事務:xxx", "読書:yyy"]` |
+| `notion_ignored_statuses` | list | `["已完成", "已搁置"]` | 配信で飛ばすステータス名。空欄ならステータスグループだけで絞り込み |
+| `notion_due_horizon_days` | int | `7` | 配信する期限の範囲（日）。期限切れを含む。`0` で期限を問いません |
+| `notion_max_todos` | int | `5` | 朝のブリーフィングに出す ToDo の最大件数 |
 | `weather_api_key` | string | `""` | Seniverse API Key |
 | `weather_city` | string | `Beijing` | 天気の都市 |
 
@@ -216,8 +236,11 @@ qq:GroupMessage:987654321
     "webcal_urls": []
   },
   "external_services_settings": {
-    "maton_api_key": "",
-    "notion_db_ids": [],
+    "notion_token": "",
+    "notion_databases": [],
+    "notion_ignored_statuses": ["已完成", "已搁置"],
+    "notion_due_horizon_days": 7,
+    "notion_max_todos": 5,
     "weather_api_key": "",
     "weather_city": "Beijing"
   },
@@ -235,11 +258,11 @@ qq:GroupMessage:987654321
 
 ## LLM ツール
 
-プラグインは 4 つの LLM ツールを登録します。呼び出しはモデルが判断するので、自然言語で依頼するだけです。
+プラグインは 9 つの LLM ツールを登録します。予定用が 4 つ、Notion データベース用が 5 つです（Notion 未設定なら Notion 側は登録しません）。呼び出しはモデルが判断するので、自然言語で依頼するだけです。
 
 > **時刻の書き方：** ISO 8601。時刻ありは `2026-09-10 14:30`、終日は `2026-09-10` に `all_day=true` を指定します。開始時刻は現在より前にできず、年は 2100 年を超えられません。
 >
-> **利用範囲：** ツールは `user_umos` に登録したセッションでのみ利用できます。それ以外のセッションからの呼び出しは「利用できません」の案内を返し、何も書き込みません。
+> **利用範囲：** ツールは `user_umos` に登録したセッションでのみ利用できます。それ以外のセッションからの呼び出しは「利用できません」の案内を返し、予定にも Notion にも書き込みません。
 
 ```
 ユーザー: 明日9時に会議を追加して
@@ -268,6 +291,15 @@ qq:GroupMessage:987654321
 ユーザー: 明日の読書会を削除して
 -> delete_schedule(title_keyword="読書会")
    予定「読書会」を削除しました ✅
+
+ユーザー: 最近の ToDo を見せて
+-> notion_recent_todos(limit=5)
+   最近 5 条待办（按截止日升序）：
+   1. 交开题报告（2026-09-12 | 未开始 | 事务，id=...）
+
+ユーザー: 金曜に提出する課題を ToDo に入れて
+-> notion_create_page(database="事務", properties={"内容": "交开题报告", "截止日": "2026-09-12"})
+   「事務」にページを作成しました：交开题报告（id=...）✅
 ```
 
 ### create_schedule
@@ -304,6 +336,50 @@ qq:GroupMessage:987654321
 | `new_end` | string? | 新しい終了時刻（ISO 8601）。`new_start` と併用 |
 | `new_all_day` | bool? | 終日に変更するか |
 | `new_description` | string? | 新しいメモ |
+
+### notion_list_databases
+設定済みの Notion データベースを一覧します。`query` を渡すとワークスペース内を検索します。
+
+| 引数 | 型 | 説明 |
+|------|----|------|
+| `with_schema` | bool? | プロパティの構造（名前・型・選択肢）を付けるか |
+| `query` | string? | 検索語。指定するとワークスペース内のデータベースを検索します |
+
+### notion_query_database
+条件と並び順を指定してページを検索します。
+
+| 引数 | 型 | 説明 |
+|------|----|------|
+| `database` | string? | データベース名または ID。省略時は設定の先頭 |
+| `filter` | object? | 例：`{"property": "进度", "equals": "未开始"}`。複数条件は `{"and": [...]}` または `{"or": [...]}`。演算子は型ごとに、テキスト `equals` `does_not_equal` `contains` `does_not_contain` `starts_with` `ends_with`、数値 `greater_than` `greater_than_or_equal_to` `less_than` `less_than_or_equal_to`、日付 `equals` `before` `after` `on_or_before` `on_or_after`、選択肢 `equals` `does_not_equal`、複数選択 `contains` `does_not_contain`、チェックボックス `equals`、共通 `is_empty` `is_not_empty` |
+| `sorts` | object? | 例：`[{"property": "截止日", "direction": "ascending"}]` |
+| `limit` | int? | 最大件数。既定 20、上限 100 |
+
+### notion_recent_todos
+最近の ToDo を一覧します。既定では設定済みの全データベースをまとめ、完了と保留を除き、期限の昇順で状態とページ ID を添えて返します。
+
+| 引数 | 型 | 説明 |
+|------|----|------|
+| `database` | string? | データベース名または ID。省略時は設定済みの全データベースをまとめる |
+| `limit` | int? | 返す件数。既定は 10、上限は 50 |
+| `include_completed` | bool? | `true` なら状態で絞らず、最終更新の降順で返す（完了も含む）。直前に状態を変えた 1 件を探すときに使う |
+
+### notion_create_page
+ページを作成します。`properties` はプロパティ名と値の対応で、タイトルのプロパティが必須です。
+
+| 引数 | 型 | 説明 |
+|------|----|------|
+| `database` | string? | データベース名または ID。省略時は設定の先頭 |
+| `properties` | object | テキストは文字列、数値は数値、単一選択とステータスは選択肢名、複数選択は「作業、論文」のような文字列か配列、日付は `2026-03-11`、`2026-03-11 09:00`、`2026-03-11 ~ 2026-03-15`、チェックボックスは `true` か `false` |
+
+### notion_update_page
+プロパティの変更、ページのアーカイブと復元を行います。
+
+| 引数 | 型 | 説明 |
+|------|----|------|
+| `page_id` | string | **必須**、`notion_query_database` が返すページの `id` |
+| `properties` | object? | 変更するプロパティだけ。日付に `null` を渡すと消去します |
+| `archive` | bool? | `true` でゴミ箱へ、`false` で復元、省略時はそのまま |
 
 ## 変更履歴
 

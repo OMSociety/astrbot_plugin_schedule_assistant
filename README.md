@@ -71,6 +71,12 @@
 **写入（本地 → Apple）**：
 - 通过机器人添加的日程自动写入指定 Apple 日历
 - 记录事件 UID，支持后续同步识别与去重
+- 记住事件来自哪个日历，改期与删除都回到原日历，不会在别的日历里多出一条
+
+**取数方式**：
+- 只读窗口内的时段（早安播报两天、定时同步七天），每轮每个日历一次请求
+- 周期事件按规则展开成一次次发生，标题与备注里的逗号、分号、反斜杠与换行原样保留
+- WebCal 订阅源只读：订阅内容只写进本地，回复的修改与删除不会回写订阅地址
 
 **接入所需**：
 - `username` — Apple ID 邮箱（如 `xxx@icloud.com`）
@@ -80,7 +86,11 @@
 
 ### Notion 待办同步
 
-Notion 待办会在每日早安播报中列出，并附 DDL 倒计时（还剩 N 天 / 今天截止 / 已逾期）。需先配置 Maton Gateway 作为中间层接入。
+Notion 待办会在每日早安播报中列出，并附 DDL 倒计时（还剩 N 天 / 今天截止 / 已逾期）。请求直连 Notion 官方 API，同时向 LLM 开放 5 个数据库工具，覆盖看库结构、按条件查询、查看最近待办、新建页面与修改属性。
+
+- **播报范围：** 逐库取未完成条目，默认跳过「已完成」「已搁置」，只保留截止日落在今后 N 天内或未填截止日的条目，按截止日升序取前 N 条
+- **属性自动识别：** 状态、标题、日期三类属性按属性类型与常见命名自动定位，不要求固定的属性名
+- **写入覆盖全部可写类型：** 文本、数字、单选、多选、状态、日期、勾选、链接、邮箱、电话、人员、文件、关联；公式、汇总、创建时间等由 Notion 维护的只读属性在写入时会被拒绝并说明原因
 
 ---
 
@@ -109,10 +119,17 @@ qq:GroupMessage:987654321
 
 ### 第三步（可选）：配置 Notion 同步
 
-1. 在 [Maton](https://www.maton.ai/) 上接入 Notion（OAuth2 方式），生成 **Maton API Key**
-2. 插件配置 → **外部服务** 填入 `maton_api_key`，并用 `notion_db_ids` 指定要读取的数据库（如 `事务:xxx`、`阅读:yyy`）
+1. 打开 [notion.so/developers](https://www.notion.so/developers) → **个人访问令牌** → 新建，功能勾选 **Notion API**，复制令牌（以 `ntn_` 开头）；开发者工具是空页时先在 **设置 → 开发者** 启用开发者功能
+2. 插件配置 → **外部服务** 填入 `notion_token`，并在 `notion_databases` 里逐行写要用的库：
 
-> **注意：** Notion 待办经第三方网关 `gateway.maton.ai` 中转（非直连 Notion 官方 API）：`maton_api_key` 会作为请求头发送给该第三方，其可读取你指定数据库中的标题、状态与截止日期等字段。
+```
+事务:1a2b3c4d5e6f70819aabbccddeeff001
+阅读:2b3c4d5e6f70819aabbccddeeff00102
+```
+
+名称可省略，只写库 ID 也行；库 ID 是数据库链接里那段 32 位十六进制字符，带连字符或带视图参数都能识别。
+
+> **说明：** 令牌只用于 `api.notion.com`，请求头带 `Notion-Version: 2026-03-11`；插件只读写 `notion_databases` 里列出的库。
 
 ---
 
@@ -166,8 +183,11 @@ qq:GroupMessage:987654321
 
 | 配置项 | 类型 | 默认 | 说明 |
 |--------|------|------|------|
-| `maton_api_key` | string | `""` | Maton API Key（Notion 功能必需） |
-| `notion_db_ids` | list | `[]` | Notion 数据库 ID 列表，格式：`["事务:xxx", "阅读:yyy"]` |
+| `notion_token` | string | `""` | Notion 个人访问令牌（Notion 功能必需） |
+| `notion_databases` | list | `[]` | 要读写的数据库，每行 `名称:库ID`，格式：`["事务:xxx", "阅读:yyy"]` |
+| `notion_ignored_statuses` | list | `["已完成", "已搁置"]` | 播报跳过的状态选项名；留空则只按状态分组过滤 |
+| `notion_due_horizon_days` | int | `7` | 播报截止日窗口（天），含已逾期；`0` 表示不限 |
+| `notion_max_todos` | int | `5` | 早安播报最多列出的待办条数 |
 | `weather_api_key` | string | `""` | 心知天气 API Key（[seniverse.com](https://seniverse.com)） |
 | `weather_city` | string | `北京` | 天气查询城市（默认：北京） |
 
@@ -220,8 +240,11 @@ qq:GroupMessage:987654321
     "webcal_urls": []
   },
   "external_services_settings": {
-    "maton_api_key": "",
-    "notion_db_ids": [],
+    "notion_token": "",
+    "notion_databases": [],
+    "notion_ignored_statuses": ["已完成", "已搁置"],
+    "notion_due_horizon_days": 7,
+    "notion_max_todos": 5,
     "weather_api_key": "",
     "weather_city": "北京"
   },
@@ -239,11 +262,11 @@ qq:GroupMessage:987654321
 
 ## LLM 可调用工具
 
-插件注册 4 个 LLM 工具，模型会自动判断何时调用，你只需用自然语言说需求：
+插件注册 9 个 LLM 工具：4 个日程工具与 5 个 Notion 数据库工具（未配置 Notion 时不注册）。模型会自动判断何时调用，你只需用自然语言说需求：
 
 > **时间写法：** ISO 8601。带时间用 `2026-09-10 14:30`，全天用 `2026-09-10` 并置 `all_day=true`。开始时间不能早于当前时间，年份不能晚于 2100。
 >
-> **范围限制：** 工具只在 `user_umos` 列出的会话中可用；其他会话调用会返回未启用提示，不会写入日程。
+> **范围限制：** 工具只在 `user_umos` 列出的会话中可用；其他会话调用会返回未启用提示，不会写入日程或 Notion。
 
 ```
 用户: 帮我加个明天早上9点开组会的日程
@@ -272,6 +295,15 @@ qq:GroupMessage:987654321
 用户: 删除明天的读书会
 -> delete_schedule(title_keyword="读书会")
    已删除日程「读书会」✅
+
+用户: 看看最近有什么待办
+-> notion_recent_todos(limit=5)
+   最近 5 条待办（按截止日升序）：
+   1. 交开题报告（2026-09-12 | 未开始 | 事务，id=...）
+
+用户: 记一条待办，周五交开题报告
+-> notion_create_page(database="事务", properties={"内容": "交开题报告", "截止日": "2026-09-12"})
+   已在「事务」新建页面：交开题报告（id=...）✅
 ```
 
 ### create_schedule
@@ -312,6 +344,50 @@ qq:GroupMessage:987654321
 | `new_end` | string? | 新结束时间（ISO 8601），需与 `new_start` 一起给 |
 | `new_all_day` | bool? | 是否改为全天日程 |
 | `new_description` | string? | 新备注 |
+
+### notion_list_databases
+列出已配置的 Notion 数据库；给了 `query` 就改为搜索工作区里的数据库。
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `with_schema` | bool? | 是否附带属性结构（属性名、类型、可选项） |
+| `query` | string? | 搜索关键词；给了就在工作区里搜索数据库 |
+
+### notion_query_database
+按过滤与排序条件查询页面。
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `database` | string? | 库名或库 ID；省略用第一个已配置的库 |
+| `filter` | object? | 如 `{"property": "进度", "equals": "未开始"}`；多条件用 `{"and": [...]}` 或 `{"or": [...]}`。操作符按类型：文本 `equals` `does_not_equal` `contains` `does_not_contain` `starts_with` `ends_with`，数字 `greater_than` `greater_than_or_equal_to` `less_than` `less_than_or_equal_to`，日期 `equals` `before` `after` `on_or_before` `on_or_after`，选项 `equals` `does_not_equal`，多选 `contains` `does_not_contain`，勾选 `equals`，通用 `is_empty` `is_not_empty` |
+| `sorts` | object? | 如 `[{"property": "截止日", "direction": "ascending"}]` |
+| `limit` | int? | 最多返回多少条，默认 20，上限 100 |
+
+### notion_recent_todos
+列出最近的待办，默认合并全部已配置的库、跳过已完成与已搁置、按截止日升序，并附状态与页面 ID。
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `database` | string? | 库名或库 ID；省略合并全部已配置的库 |
+| `limit` | int? | 最多返回多少条，默认 10，上限 50 |
+| `include_completed` | bool? | `true` 时不再按状态过滤，改为按最近修改倒序列出（含已完成），用于找回刚被改过状态的那条 |
+
+### notion_create_page
+新建页面；`properties` 是属性名到值的对象，标题属性必填。
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `database` | string? | 库名或库 ID；省略用第一个已配置的库 |
+| `properties` | object | 属性名到值：文本给字符串，数字给数字，单选与状态给选项名，多选给「作业、论文」这样的字符串或数组，日期给 `2026-03-11`、`2026-03-11 09:00` 或 `2026-03-11 ~ 2026-03-15`，勾选给 `true` 或 `false` |
+
+### notion_update_page
+修改属性，或归档与恢复页面。
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `page_id` | string | **必填**，页面 ID（`notion_query_database` 返回的 `id`） |
+| `properties` | object? | 只给要改的属性；日期给 `null` 表示清空 |
+| `archive` | bool? | `true` 归档进回收站，`false` 恢复，不给则不动归档状态 |
 
 ## 更新日志
 

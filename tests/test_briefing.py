@@ -29,7 +29,7 @@ class FakeNotion:
     def __init__(self, tasks):
         self.tasks = tasks
 
-    async def get_pending_transactions(self):
+    async def pending_tasks(self):
         return self.tasks
 
 

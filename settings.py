@@ -70,6 +70,35 @@ def parse_target(value: str) -> str | None:
     return text
 
 
+def parse_notion_databases(entries) -> list[tuple[str, str]]:
+    """把 ``名称:数据库ID`` 解析成 ``[(名称, ID)]``。
+
+    名称可省略（此时为空串，展示时用 Notion 里的库标题）；重复 ID 只保留首次
+    出现的一项。数据库 ID 本身不含冒号，冒号右侧为空时按纯 ID 处理。
+    """
+    result: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for entry in entries or ():
+        text = str(entry).strip().replace("：", ":")
+        if not text:
+            continue
+        label = ""
+        value = text
+        if ":" in text:
+            head, _, tail = text.partition(":")
+            if tail.strip():
+                label, value = head.strip(), tail.strip()
+            else:
+                value = head.strip()
+        value = value.strip()
+        key = value.replace("-", "").lower()
+        if not value or key in seen:
+            continue
+        seen.add(key)
+        result.append((label, value))
+    return result
+
+
 def _default_timezone() -> tzinfo:
     try:
         return ZoneInfo(DEFAULT_TIMEZONE)
@@ -104,8 +133,11 @@ class Settings:
     apple_calendar_id: str = ""
     webcal_urls: tuple[str, ...] = ()
 
-    maton_api_key: str = ""
-    notion_db_ids: tuple[str, ...] = ()
+    notion_token: str = ""
+    notion_databases: tuple[str, ...] = ()
+    notion_ignored_statuses: tuple[str, ...] = ("已完成", "已搁置")
+    notion_due_horizon_days: int = 7
+    notion_max_todos: int = 5
     weather_api_key: str = ""
     weather_city: str = "北京"
 
@@ -160,8 +192,12 @@ def load_settings(config: dict, global_config: dict | None = None) -> Settings:
         apple_caldav_host=str(apple.get("caldav_host") or "").strip(),
         apple_calendar_id=str(apple.get("calendar_id") or "").strip(),
         webcal_urls=as_list(calendar.get("webcal_urls")),
-        maton_api_key=str(external.get("maton_api_key") or "").strip(),
-        notion_db_ids=as_list(external.get("notion_db_ids")),
+        notion_token=str(external.get("notion_token") or "").strip(),
+        notion_databases=as_list(external.get("notion_databases")),
+        notion_ignored_statuses=as_list(external.get("notion_ignored_statuses"))
+        or ("已完成", "已搁置"),
+        notion_due_horizon_days=as_int(external.get("notion_due_horizon_days"), 7, 0),
+        notion_max_todos=as_int(external.get("notion_max_todos"), 5, 1),
         weather_api_key=str(external.get("weather_api_key") or "").strip(),
         weather_city=str(external.get("weather_city") or "北京").strip(),
         prompt_morning=str(prompts.get("prompt_morning") or ""),

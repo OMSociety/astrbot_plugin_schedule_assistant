@@ -5,147 +5,159 @@
   },
   "config": {
     "basic_settings": {
-      "description": "Basic settings",
-      "hint": "Sessions that receive scheduled pushes and may use the schedule tools, one full UMO per line, e.g. qq:FriendMessage:123456789.",
+      "description": "Basics",
+      "hint": "Sessions that receive scheduled pushes and may use the schedule tools",
       "user_umos": {
-        "description": "Session UMO list",
-        "hint": "Format: platform:message_type:session. Sessions listed here receive pushes and may use the schedule tools; calls from other sessions are rejected. Send /sid in the target session to get its UMO; malformed entries are skipped with a startup warning."
+        "description": "Target sessions",
+        "hint": "One full UMO per line, as platform:message_type:session; send /sid in the target session to get it; sessions not listed here are refused when they call the schedule tools, and malformed entries are skipped with a warning at startup"
       }
     },
     "schedule_reminder_settings": {
       "description": "Schedule reminders",
-      "hint": "Reminder toggle and lead time for upcoming schedules.",
+      "hint": "Whether to remind before an item starts, and how early",
       "enable_schedule_reminder": {
         "description": "Enable schedule reminders",
-        "hint": "When enabled, the main agent writes a reminder in the session persona and sends it as the schedule approaches."
+        "hint": "When on, the main agent writes the reminder in the session persona as an item approaches"
       },
       "schedule_reminder_minutes": {
-        "description": "Reminder lead time (minutes)",
-        "hint": "How many minutes before a schedule item starts to remind. All-day events do not get a reminder."
+        "description": "Lead time",
+        "hint": "How many minutes before the start the reminder fires; all-day items are not reminded"
       }
     },
     "habit_reminder_settings": {
       "description": "Habit reminders",
-      "hint": "Scheduled reminders for morning greeting, bathing, sleep, drinking water, and more.",
+      "hint": "Morning briefing plus bath, sleep and water reminders at fixed times",
       "enable_morning_report": {
-        "description": "Enable morning broadcast",
-        "hint": "Pushes a morning briefing each day with weather, the next 24 hours of schedules and Notion tasks."
+        "description": "Enable the morning briefing",
+        "hint": "Pushes the weather, the next 24 hours of the agenda and Notion to-dos once a day"
       },
       "morning_report_time": {
-        "description": "Morning broadcast time",
-        "hint": "Format HH:MM, e.g. 09:00."
+        "description": "Briefing time",
+        "hint": "24-hour HH:MM, for example 09:00"
       },
       "enable_bath_reminder": {
-        "description": "Enable bathing reminder",
-        "hint": "Reminds about bathing at a fixed time every day."
+        "description": "Enable bath reminder",
+        "hint": "Reminds you to take a bath at the set time each day"
       },
       "bath_time": {
-        "description": "Bathing reminder time",
-        "hint": "Format HH:MM, e.g. 22:00."
+        "description": "Bath reminder time",
+        "hint": "24-hour HH:MM, for example 22:00"
       },
       "enable_sleep_reminder": {
         "description": "Enable sleep reminder",
-        "hint": "Reminds about going to sleep at a fixed time every day."
+        "hint": "Reminds you to go to bed at the set time each day"
       },
       "sleep_time": {
         "description": "Sleep reminder time",
-        "hint": "Format HH:MM, e.g. 23:00."
+        "hint": "24-hour HH:MM, for example 23:00"
       },
       "enable_water_reminder": {
         "description": "Enable water reminder",
-        "hint": "Reminds about drinking water at intervals within the configured time range."
+        "hint": "Reminds you to drink water at the interval, between the start and end times"
       },
       "water_interval": {
-        "description": "Water reminder interval (minutes)",
-        "hint": "How many minutes between reminders."
+        "description": "Water reminder interval",
+        "hint": "Minutes between two reminders"
       },
       "water_start_time": {
-        "description": "Water reminder start time",
-        "hint": "Format HH:MM; no reminders before this time."
+        "description": "Water reminder start",
+        "hint": "24-hour HH:MM; nothing is sent before this time"
       },
       "water_end_time": {
-        "description": "Water reminder end time",
-        "hint": "Format HH:MM; no reminders after this time."
+        "description": "Water reminder end",
+        "hint": "24-hour HH:MM; nothing is sent after this time"
       }
     },
     "calendar_sync_settings": {
       "description": "Calendar sync",
-      "hint": "Sync settings for Apple Calendar and WebCal calendars.",
+      "hint": "Sync settings for the Apple calendar and WebCal subscriptions",
       "enable_apple_calendar_sync": {
-        "description": "Two-way Apple Calendar sync",
-        "hint": "Syncs iCloud calendar events locally, with both read and write support."
+        "description": "Enable Apple calendar sync",
+        "hint": "Reads iCloud calendar events and mirrors local changes; fill in the credentials below first"
       },
       "apple_calendar_sync_interval": {
-        "description": "Apple Calendar sync interval (minutes)",
-        "hint": "How many minutes between syncs."
+        "description": "Apple sync interval",
+        "hint": "Minutes between two syncs"
       },
       "apple_calendar": {
-        "description": "Apple Calendar credentials",
-        "hint": "iCloud login credentials and target calendar.",
+        "description": "Apple calendar credentials",
+        "hint": "iCloud login and the target calendar",
         "username": {
           "description": "Apple ID email",
-          "hint": "e.g. xxx@icloud.com; two-factor authentication must be enabled."
+          "hint": "For example xxx@icloud.com; two-factor authentication must already be on"
         },
         "app_password": {
-          "description": "Apple app-specific password",
-          "hint": "Not your login password! Go to appleid.apple.com → Security → Generate an app-specific password."
+          "description": "App-specific password",
+          "hint": "Not your Apple ID password; generate it on the Security page of appleid.apple.com"
         },
         "caldav_host": {
-          "description": "CalDAV server address",
-          "hint": "Leave blank to use caldav.icloud.com. If a Mainland China account is refused authentication, use caldav.icloud.com.cn; if that still fails, use your own host from the iCloud web calendar sharing link, e.g. pXX-caldav.icloud.com.cn."
+          "description": "CalDAV host",
+          "hint": "Leave empty to use caldav.icloud.com; on mainland China accounts switch to caldav.icloud.com.cn if authentication is rejected, and if that still fails enter the host from an iCloud web calendar share link, such as pXX-caldav.icloud.com.cn"
         },
         "calendar_id": {
           "description": "Target calendar ID",
-          "hint": "Only a calendar UUID is supported; leave blank to default to the first calendar. Valid values are listed once in the log when calendars are discovered (shown as name → UUID); you can also take the UUID segment from a CalDAV address …/calendars/<UUID>/."
+          "hint": "The calendar UUID; leave empty to use the first calendar; available values are listed as available calendars in the log, or take the UUID from the CalDAV path …/calendars/<UUID>/"
         }
       },
       "webcal_urls": {
-        "description": "WebCal shared calendar links",
-        "hint": "One per line, e.g. webcal://pXXX-caldav.icloud.com.cn/published/..."
+        "description": "WebCal subscription links",
+        "hint": "One read-only calendar link per line, for example webcal://pXXX-caldav.icloud.com.cn/published/..."
       }
     },
     "external_services_settings": {
       "description": "External services",
-      "hint": "API credentials for Notion and the weather service.",
-      "maton_api_key": {
-        "description": "Notion API Key (Maton proxy)",
-        "hint": "Used for Notion to-do sync; sign up at https://www.maton.ai to obtain it."
+      "hint": "Credentials for Notion and the weather service",
+      "notion_token": {
+        "description": "Notion token",
+        "hint": "Create a personal access token at https://www.notion.so/developers and copy it, which starts with ntn_; enable developer features in the workspace settings first"
       },
-      "notion_db_ids": {
-        "description": "List of Notion database IDs",
-        "hint": "One per line; an optional type prefix may be used, e.g. 事务:xxxxxxxx or 阅读:yyyyyyyy."
+      "notion_databases": {
+        "description": "Notion databases",
+        "hint": "One per line as name:database_id, the name being optional; the ID is the 32-character string in the database URL, for example Tasks:1a2b3c4d5e6f70819aabbccddeeff001"
+      },
+      "notion_ignored_statuses": {
+        "description": "Statuses skipped in the briefing",
+        "hint": "Rows whose status is one of these options stay out of the morning briefing, such as 已完成 or 已搁置; leave empty to filter by status group alone"
+      },
+      "notion_due_horizon_days": {
+        "description": "Due-date window",
+        "hint": "Only to-dos due within the next N days, overdue ones included, are listed, in days; 0 means no date limit"
+      },
+      "notion_max_todos": {
+        "description": "Rows in the briefing",
+        "hint": "How many Notion to-do rows the morning briefing lists at most"
       },
       "weather_api_key": {
-        "description": "Seniverse weather API Key",
-        "hint": "Weather data for the morning broadcast; obtain it from https://seniverse.com (the free tier is sufficient)."
+        "description": "Seniverse weather API key",
+        "hint": "Weather source for the morning briefing; request one at seniverse.com, the free tier is enough"
       },
       "weather_city": {
-        "description": "City for weather lookup",
-        "hint": "Enter a city name, e.g. Beijing, Hangzhou, Shanghai."
+        "description": "Weather city",
+        "hint": "A city name, for example 北京, 杭州 or 上海"
       }
     },
     "prompt_settings": {
-      "description": "Reminder prompt templates",
-      "hint": "Leave empty to use the built-in template; filling it replaces the built-in template and the plugin adds no further constraints.",
+      "description": "Reminder templates",
+      "hint": "Leave empty to use the built-in templates; a filled field replaces one wholesale and the plugin adds no further constraints",
       "prompt_morning": {
-        "description": "Morning broadcast template",
-        "hint": "Placeholders: {date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}"
+        "description": "Morning briefing template",
+        "hint": "Available placeholders: {date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}"
       },
       "prompt_bath": {
-        "description": "Bathing reminder template",
-        "hint": "Placeholders: {current_time} {default_time}"
+        "description": "Bath reminder template",
+        "hint": "Available placeholders: {current_time} {default_time}"
       },
       "prompt_sleep": {
         "description": "Sleep reminder template",
-        "hint": "Placeholders: {current_time} {default_time}"
+        "hint": "Available placeholders: {current_time} {default_time}"
       },
       "prompt_water": {
         "description": "Water reminder template",
-        "hint": "Placeholders: {current_time}"
+        "hint": "Available placeholder: {current_time}"
       },
       "prompt_schedule": {
         "description": "Schedule reminder template",
-        "hint": "Placeholders: {item_title} {time_label} {ahead_label} {item_context}"
+        "hint": "Available placeholders: {item_title} {time_label} {ahead_label} {item_context}"
       }
     }
   }

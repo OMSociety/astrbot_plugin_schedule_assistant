@@ -6,146 +6,158 @@
   "config": {
     "basic_settings": {
       "description": "基本設定",
-      "hint": "定期配信を受け取り、スケジュールツールを利用できるセッション一覧。1 行に 1 件、完全な UMO（例: qq:FriendMessage:123456789）。",
+      "hint": "定期配信を受け取り、日程ツールを使えるセッション一覧",
       "user_umos": {
-        "description": "セッション UMO のリスト",
-        "hint": "形式は platform:message_type:session。一覧にあるセッションは配信を受け取り、スケジュールツールを利用できます。一覧にないセッションからの呼び出しは拒否されます。対象セッションで /sid を送って UMO を取得してください。形式が不正な項目は起動時に警告してスキップします。"
+        "description": "配信先セッション一覧",
+        "hint": "1 行に 1 件、完全な UMO を platform:message_type:session の形式で記入；対象セッションで /sid を送ると取得できます；一覧にないセッションからの日程ツール呼び出しは拒否され、形式が不正な項目は起動時に警告して読み飛ばします"
       }
     },
     "schedule_reminder_settings": {
-      "description": "スケジュールリマインダー",
-      "hint": "日程が近づいたときのリマインダー設定。",
+      "description": "日程リマインダー",
+      "hint": "予定が近づいたときのリマインド設定と事前通知の幅",
       "enable_schedule_reminder": {
         "description": "日程リマインダーを有効化",
-        "hint": "有効にすると、メイン Agent が会話の人格でリマインダーを生成して送信します。"
+        "hint": "有効にすると、予定が近づいたときメインエージェントがセッションの人格でリマインドを生成します"
       },
       "schedule_reminder_minutes": {
-        "description": "事前通知の分数",
-        "hint": "スケジュール開始の何分前に通知するか。終日スケジュールは通知しません。"
+        "description": "事前通知の幅",
+        "hint": "予定開始の何分前に通知するか（分単位）；終日の予定は通知しません"
       }
     },
     "habit_reminder_settings": {
       "description": "習慣リマインダー",
-      "hint": "おはよう・入浴・就寝・水分補給などの定時リマインダー。",
+      "hint": "朝のブリーフィングと入浴・就寝・水分補給の定時リマインド",
       "enable_morning_report": {
-        "description": "おはよう配信を有効にする",
-        "hint": "毎日決まった時刻に、天気・今後 24 時間の予定・Notion のタスクを含む朝の挨拶を配信します。"
+        "description": "朝のブリーフィングを有効化",
+        "hint": "天気・今後 24 時間の予定・Notion の ToDo を毎日決まった時刻に配信します"
       },
       "morning_report_time": {
-        "description": "おはよう配信の時刻",
-        "hint": "形式は HH:MM（例：09:00）。"
+        "description": "ブリーフィング時刻",
+        "hint": "24 時間制の HH:MM、例：09:00"
       },
       "enable_bath_reminder": {
-        "description": "入浴リマインダーを有効にする",
-        "hint": "毎日決まった時刻に入浴を促します。"
+        "description": "入浴リマインドを有効化",
+        "hint": "毎日決まった時刻に入浴を促します"
       },
       "bath_time": {
-        "description": "入浴リマインダーの時刻",
-        "hint": "形式は HH:MM（例：22:00）。"
+        "description": "入浴リマインド時刻",
+        "hint": "24 時間制の HH:MM、例：22:00"
       },
       "enable_sleep_reminder": {
-        "description": "就寝リマインダーを有効にする",
-        "hint": "毎日決まった時刻に就寝を促します。"
+        "description": "就寝リマインドを有効化",
+        "hint": "毎日決まった時刻に就寝を促します"
       },
       "sleep_time": {
-        "description": "就寝リマインダーの時刻",
-        "hint": "形式は HH:MM（例：23:00）。"
+        "description": "就寝リマインド時刻",
+        "hint": "24 時間制の HH:MM、例：23:00"
       },
       "enable_water_reminder": {
-        "description": "水分補給リマインダーを有効にする",
-        "hint": "設定した時間帯の中で、一定間隔で水分補給を促します。"
+        "description": "水分補給リマインドを有効化",
+        "hint": "開始時刻から終了時刻までの間、一定間隔で水分補給を促します"
       },
       "water_interval": {
-        "description": "水分補給リマインダーの間隔（分）",
-        "hint": "何分ごとに通知するか。"
+        "description": "水分補給の間隔",
+        "hint": "2 回のリマインドの間隔（分）"
       },
       "water_start_time": {
-        "description": "水分補給リマインダーの開始時刻",
-        "hint": "形式は HH:MM。この時刻より前は通知しません。"
+        "description": "水分補給の開始時刻",
+        "hint": "24 時間制の HH:MM、この時刻より前は通知しません"
       },
       "water_end_time": {
-        "description": "水分補給リマインダーの終了時刻",
-        "hint": "形式は HH:MM。この時刻より後は通知しません。"
+        "description": "水分補給の終了時刻",
+        "hint": "24 時間制の HH:MM、この時刻より後は通知しません"
       }
     },
     "calendar_sync_settings": {
       "description": "カレンダー同期",
-      "hint": "Apple カレンダーと WebCal カレンダーの同期設定。",
+      "hint": "Apple カレンダーと WebCal 購読の同期設定",
       "enable_apple_calendar_sync": {
-        "description": "Apple カレンダーを双方向で同期",
-        "hint": "iCloud カレンダーの予定をローカルに同期します。読み取りと書き込みに対応します。"
+        "description": "Apple カレンダー同期を有効化",
+        "hint": "iCloud カレンダーの予定を読み取り、ローカルの変更を反映します。先に下の認証情報を入力してください"
       },
       "apple_calendar_sync_interval": {
-        "description": "Apple カレンダーの同期間隔（分）",
-        "hint": "何分ごとに同期するか。"
+        "description": "Apple 同期の間隔",
+        "hint": "2 回の同期の間隔（分）"
       },
       "apple_calendar": {
-        "description": "Apple カレンダーの認証設定",
-        "hint": "iCloud のログイン認証情報と対象カレンダー。",
+        "description": "Apple カレンダー認証",
+        "hint": "iCloud のログイン情報と対象カレンダー",
         "username": {
           "description": "Apple ID のメールアドレス",
-          "hint": "例：xxx@icloud.com。2 ファクタ認証を有効にする必要があります。"
+          "hint": "例：xxx@icloud.com、アカウントで 2 ファクタ認証が有効になっている必要があります"
         },
         "app_password": {
-          "description": "Apple アプリ用パスワード",
-          "hint": "ログインパスワードではありません！appleid.apple.com → セキュリティ → アプリ用パスワードを生成 で作成します。"
+          "description": "App 用パスワード",
+          "hint": "Apple ID のログインパスワードではありません。appleid.apple.com のセキュリティ画面で発行します"
         },
         "caldav_host": {
-          "description": "CalDAV サーバーのアドレス",
-          "hint": "空欄の場合は caldav.icloud.com を使用します。中国本土のアカウントで認証を拒否された場合は caldav.icloud.com.cn を、それでも通らない場合は iCloud ウェブ版カレンダーの共有リンクにある自分のホスト（例：pXX-caldav.icloud.com.cn）を入力します。"
+          "description": "CalDAV サーバー",
+          "hint": "空欄なら caldav.icloud.com。中国本土のアカウントで認証が拒否される場合は caldav.icloud.com.cn を試し、それでも通らなければ iCloud ウェブ版カレンダーの共有リンクにあるホスト（pXX-caldav.icloud.com.cn の形式）を入力します"
         },
         "calendar_id": {
-          "description": "対象カレンダーの ID",
-          "hint": "カレンダーの UUID のみに対応します。空欄の場合は最初のカレンダーが既定になります。入力できる値は、カレンダーを検出したときにログへ一度だけ出力される一覧（名前 → UUID）で確認できます。CalDAV アドレス …/calendars/<UUID>/ から UUID 部分を取得することもできます。"
+          "description": "対象カレンダー ID",
+          "hint": "カレンダーの UUID を入力。空欄なら最初のカレンダーを使います。候補はログの「利用可能なカレンダー」に出るほか、CalDAV のパス …/calendars/<UUID>/ からも取れます"
         }
       },
       "webcal_urls": {
-        "description": "WebCal 共有カレンダーのリンク",
-        "hint": "1 行に 1 つ（例：webcal://pXXX-caldav.icloud.com.cn/published/...）"
+        "description": "WebCal 購読リンク",
+        "hint": "1 行に 1 件、読み取り専用カレンダーのリンク（例：webcal://pXXX-caldav.icloud.com.cn/published/...）"
       }
     },
     "external_services_settings": {
       "description": "外部サービス",
-      "hint": "Notion と天気サービスの API 認証情報。",
-      "maton_api_key": {
-        "description": "Notion API Key（Maton プロキシ経由）",
-        "hint": "Notion の ToDo 同期に使用します。https://www.maton.ai で登録して取得します。"
+      "hint": "Notion と天気サービスの認証情報",
+      "notion_token": {
+        "description": "Notion トークン",
+        "hint": "https://www.notion.so/developers で個人アクセストークンを作成してコピー（ntn_ で始まる）；先にワークスペース設定で開発者機能を有効にしてください"
       },
-      "notion_db_ids": {
-        "description": "Notion データベース ID のリスト",
-        "hint": "1 行に 1 つ。型の接頭辞を付けられます（例：事务:xxxxxxxx や 阅读:yyyyyyyy）。"
+      "notion_databases": {
+        "description": "Notion データベース一覧",
+        "hint": "1 行に 1 件、名称:データベースID の形式（名称は省略可）；ID はデータベース URL に含まれる 32 文字（例：事務:1a2b3c4d5e6f70819aabbccddeeff001）"
+      },
+      "notion_ignored_statuses": {
+        "description": "配信で除外するステータス",
+        "hint": "ステータスがここに挙げた選択肢（例：已完成、已搁置）の行は朝のブリーフィングに出ません；空欄ならステータスグループだけで絞り込みます"
+      },
+      "notion_due_horizon_days": {
+        "description": "期限の対象期間",
+        "hint": "期限が今後 N 日以内（期限切れを含む）の ToDo だけを配信します（日単位）；0 で期限を問いません"
+      },
+      "notion_max_todos": {
+        "description": "配信に出す件数",
+        "hint": "朝のブリーフィングに出す Notion ToDo の最大行数"
       },
       "weather_api_key": {
-        "description": "Seniverse 天気 API Key",
-        "hint": "おはよう配信用の天気データに使用します。https://seniverse.com で取得できます（無料プランで十分です）。"
+        "description": "心知天気の API キー",
+        "hint": "朝のブリーフィングの天気データ取得元。seniverse.com で申請でき、無料枠で足ります"
       },
       "weather_city": {
-        "description": "天気を取得する都市",
-        "hint": "都市名を入力します（例：北京、杭州、上海）。"
+        "description": "天気の都市",
+        "hint": "都市名を入力（例：北京、杭州、上海）"
       }
     },
     "prompt_settings": {
-      "description": "リマインダーのプロンプトテンプレート",
-      "hint": "空欄なら内蔵テンプレートを使用。入力すると内蔵テンプレートを丸ごと置き換え、プラグインは追加の制約を課しません。",
+      "description": "リマインダーのテンプレート",
+      "hint": "空欄なら組み込みテンプレートを使用；入力するとその項目は丸ごと置き換わり、プラグインは追加の制約を加えません",
       "prompt_morning": {
-        "description": "おはよう配信テンプレート",
-        "hint": "プレースホルダー：{date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}"
+        "description": "朝のブリーフィングのテンプレート",
+        "hint": "利用できるプレースホルダー：{date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}"
       },
       "prompt_bath": {
-        "description": "入浴リマインダーテンプレート",
-        "hint": "プレースホルダー：{current_time} {default_time}"
+        "description": "入浴リマインドのテンプレート",
+        "hint": "利用できるプレースホルダー：{current_time} {default_time}"
       },
       "prompt_sleep": {
-        "description": "就寝リマインダーテンプレート",
-        "hint": "プレースホルダー：{current_time} {default_time}"
+        "description": "就寝リマインドのテンプレート",
+        "hint": "利用できるプレースホルダー：{current_time} {default_time}"
       },
       "prompt_water": {
-        "description": "水分補給リマインダーテンプレート",
-        "hint": "プレースホルダー：{current_time}"
+        "description": "水分補給リマインドのテンプレート",
+        "hint": "利用できるプレースホルダー：{current_time}"
       },
       "prompt_schedule": {
-        "description": "スケジュールリマインダーテンプレート",
-        "hint": "プレースホルダー：{item_title} {time_label} {ahead_label} {item_context}"
+        "description": "日程リマインドのテンプレート",
+        "hint": "利用できるプレースホルダー：{item_title} {time_label} {ahead_label} {item_context}"
       }
     }
   }

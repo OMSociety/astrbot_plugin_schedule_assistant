@@ -71,6 +71,12 @@ The built-in prompts are short task instructions with data; a custom prompt repl
 **Write (local to Apple):**
 - Schedules created through the bot are written to the configured Apple calendar
 - Event UIDs are stored for later matching and deduplication
+- Each event remembers the calendar it came from, so changes and deletes go back to that calendar instead of adding a copy elsewhere
+
+**How events are read:**
+- Only the events inside a window are read (two days for the morning briefing, seven for the periodic sync), one request per calendar each round
+- Recurring events are expanded into individual occurrences, and commas, semicolons, backslashes and line breaks in summaries and notes are preserved
+- WebCal feeds are read-only: their events live locally, and edits or deletions are not written back to the feed
 
 **Required fields:**
 - `username` — Apple ID email (for example `you@icloud.com`)
@@ -80,7 +86,11 @@ The built-in prompts are short task instructions with data; a custom prompt repl
 
 ### Notion to-do sync
 
-Notion to-dos appear in the morning briefing with a DDL countdown. Access goes through Maton Gateway.
+Notion to-dos appear in the morning briefing with a DDL countdown. Requests go straight to the official Notion API, and five database tools are exposed to the LLM: read the schema, query with filters, list recent to-dos, create pages and edit properties.
+
+- **Briefing scope:** each database is queried for open entries, skipping 已完成 and 已搁置 by default, keeping only rows due within the next N days or with no due date, sorted by due date
+- **Schema detection:** status, title and date properties are located by type and common names, so no fixed property names are required
+- **Writes cover every writable type:** text, number, select, multi-select, status, date, checkbox, URL, email, phone, people, files and relation; values maintained by Notion (formula, rollup, created and edited times) are refused with an explanation
 
 ---
 
@@ -109,10 +119,17 @@ A group is treated as an independent user: members share one schedule list, and 
 
 ### 3. Optional: Notion
 
-1. Connect Notion through [Maton](https://www.maton.ai/) (OAuth2) and generate a **Maton API Key**
-2. Fill `maton_api_key` under **External Services**, and list databases in `notion_db_ids` (for example `Tasks:xxx`, `Reading:yyy`)
+1. Open [notion.so/developers](https://www.notion.so/developers), go to **Personal access tokens**, create one with the **Notion API** capability and copy the token (starting with `ntn_`); if the developer tools page is empty, enable developer features under **Settings → Developer** first
+2. Fill `notion_token` under **External Services**, and list the databases line by line in `notion_databases`:
 
-> **Note:** Notion data goes through the third-party gateway `gateway.maton.ai`, not the official Notion API. The `maton_api_key` is sent to that gateway, which can read the title, status and due date fields of the databases you specify.
+```
+Tasks:1a2b3c4d5e6f70819aabbccddeeff001
+Reading:2b3c4d5e6f70819aabbccddeeff00102
+```
+
+The label is optional: a bare ID works too. The ID is the 32-character hex string in the database URL, with dashes or a view parameter either way.
+
+> **Note:** the token is only used against `api.notion.com`, with `Notion-Version: 2026-03-11`; the plugin only reads and writes the databases listed in `notion_databases`.
 
 ---
 
@@ -164,8 +181,11 @@ A group is treated as an independent user: members share one schedule list, and 
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `maton_api_key` | string | `""` | Maton API Key (required for Notion) |
-| `notion_db_ids` | list | `[]` | Databases in the form `Task:xxx`, `Reading:yyy` |
+| `notion_token` | string | `""` | Notion personal access token (required for Notion) |
+| `notion_databases` | list | `[]` | Databases to read and write, one `name:database_id` per line, e.g. `["Tasks:xxx", "Reading:yyy"]` |
+| `notion_ignored_statuses` | list | `["已完成", "已搁置"]` | Status options skipped in the briefing; empty means filtering by status group alone |
+| `notion_due_horizon_days` | int | `7` | Due-date window in days, overdue included; `0` means no date limit |
+| `notion_max_todos` | int | `5` | How many to-do rows the morning briefing lists at most |
 | `weather_api_key` | string | `""` | Seniverse API key |
 | `weather_city` | string | `Beijing` | Weather city |
 
@@ -216,8 +236,11 @@ A group is treated as an independent user: members share one schedule list, and 
     "webcal_urls": []
   },
   "external_services_settings": {
-    "maton_api_key": "",
-    "notion_db_ids": [],
+    "notion_token": "",
+    "notion_databases": [],
+    "notion_ignored_statuses": ["已完成", "已搁置"],
+    "notion_due_horizon_days": 7,
+    "notion_max_todos": 5,
     "weather_api_key": "",
     "weather_city": "Beijing"
   },
@@ -235,11 +258,11 @@ A group is treated as an independent user: members share one schedule list, and 
 
 ## LLM tools
 
-The plugin registers four LLM tools. The model decides when to call them; you just speak naturally.
+The plugin registers nine LLM tools: four for schedules and five for Notion databases (the Notion ones are skipped when Notion is not configured). The model decides when to call them; you just speak naturally.
 
 > **Time formats:** ISO 8601. Use `2026-09-10 14:30` for timed entries and `2026-09-10` with `all_day=true` for all-day entries. Start times cannot be in the past, and years cannot exceed 2100.
 >
-> **Scope:** Tools are available only in sessions listed in `user_umos`; calls from other sessions return a not-enabled message and write nothing.
+> **Scope:** Tools are available only in sessions listed in `user_umos`; calls from other sessions return a not-enabled message and write nothing, in schedules or in Notion.
 
 ```
 User: add a team meeting tomorrow at 9
@@ -268,6 +291,15 @@ User: what's on this week
 User: delete tomorrow's reading group
 -> delete_schedule(title_keyword="reading group")
    Deleted "reading group" ✅
+
+User: what's coming up in Notion?
+-> notion_recent_todos(limit=5)
+   最近 5 条待办（按截止日升序）：
+   1. 交开题报告（2026-09-12 | 未开始 | 事务，id=...）
+
+User: note a to-do, hand in the proposal on Friday
+-> notion_create_page(database="Tasks", properties={"内容": "交开题报告", "截止日": "2026-09-12"})
+   Created "交开题报告" in "Tasks" (id=...) ✅
 ```
 
 ### create_schedule
@@ -304,6 +336,50 @@ User: delete tomorrow's reading group
 | `new_end` | string? | New end time (ISO 8601), requires `new_start` |
 | `new_all_day` | bool? | Whether to make it an all-day entry |
 | `new_description` | string? | New note |
+
+### notion_list_databases
+Lists the configured Notion databases; with `query` it searches the workspace instead.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `with_schema` | bool? | Whether to include the property schema (names, types, options) |
+| `query` | string? | Search keyword; when given, databases in the workspace are searched |
+
+### notion_query_database
+Queries pages with filters and sorting.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `database` | string? | Database name or ID; omitted means the first configured one |
+| `filter` | object? | Such as `{"property": "进度", "equals": "未开始"}`; combine with `{"and": [...]}` or `{"or": [...]}`. Operators by type: text `equals` `does_not_equal` `contains` `does_not_contain` `starts_with` `ends_with`, numbers `greater_than` `greater_than_or_equal_to` `less_than` `less_than_or_equal_to`, dates `equals` `before` `after` `on_or_before` `on_or_after`, options `equals` `does_not_equal`, multi-select `contains` `does_not_contain`, checkbox `equals`, plus `is_empty` `is_not_empty` |
+| `sorts` | object? | Such as `[{"property": "截止日", "direction": "ascending"}]` |
+| `limit` | int? | Maximum rows, default 20, capped at 100 |
+
+### notion_recent_todos
+Lists recent to-dos: merges every configured database by default, skips completed and shelved rows, sorts by due date and shows status with the page id.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `database` | string? | Database name or id; omitted merges all configured databases |
+| `limit` | int? | Rows to return, 10 by default, 50 at most |
+| `include_completed` | bool? | When `true`, no status filter is applied and rows come back by last edit time (completed included), which finds the one whose status was just changed |
+
+### notion_create_page
+Creates a page; `properties` maps property names to values and must include the title property.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `database` | string? | Database name or ID; omitted means the first configured one |
+| `properties` | object | Text as a string, numbers as numbers, select and status as the option name, multi-select as a string like "作业、论文" or an array, dates as `2026-03-11`, `2026-03-11 09:00` or `2026-03-11 ~ 2026-03-15`, checkbox as `true` or `false` |
+
+### notion_update_page
+Updates properties, or archives and restores a page.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `page_id` | string | **Required**, the page `id` returned by `notion_query_database` |
+| `properties` | object? | Only the properties to change; a date set to `null` clears it |
+| `archive` | bool? | `true` moves it to the trash, `false` restores it, omitted leaves it as is |
 
 ## Changelog
 

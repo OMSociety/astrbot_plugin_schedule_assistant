@@ -2,12 +2,12 @@
  "basic_settings": {
   "description": "基础设置",
   "type": "object",
-  "hint": "接收定时推送并使用日程工具的会话名单，每行一个完整 UMO，如 qq:FriendMessage:123456789。",
+  "hint": "接收定时推送、可使用日程工具的会话名单",
   "items": {
    "user_umos": {
     "type": "list",
-    "description": "会话 UMO 列表",
-    "hint": "格式 platform:message_type:session。名单内的会话可接收推送并使用日程工具；未列出的会话调用日程工具会被拒绝。在目标会话发送 /sid 获取 UMO；格式不符的条目会在启动时告警并跳过。",
+    "description": "推送会话列表",
+    "hint": "每行一个完整 UMO，格式 platform:message_type:session；在目标会话发送 /sid 获取；未列出的会话调用日程工具会被拒绝，格式不符的条目启动时告警并跳过",
     "default": []
    }
   }
@@ -15,18 +15,18 @@
  "schedule_reminder_settings": {
   "description": "日程提醒",
   "type": "object",
-  "hint": "日程临近时的提醒开关与提前量。",
+  "hint": "日程临近时的提醒开关与提前量",
   "items": {
    "enable_schedule_reminder": {
     "type": "bool",
-    "description": "开启日程提醒",
-    "hint": "开启后，主 Agent 会在日程临近时结合会话人格生成提醒并发送。",
+    "description": "启用日程提醒",
+    "hint": "开启后由主 Agent 在日程临近时结合会话人格生成提醒",
     "default": false
    },
    "schedule_reminder_minutes": {
     "type": "int",
-    "description": "日程提前提醒分钟数",
-    "hint": "日程开始前多少分钟提醒。全天日程不提醒。",
+    "description": "提醒提前量",
+    "hint": "日程开始前多少分钟触发提醒，单位分钟；全天日程不提醒",
     "default": 10
    }
   }
@@ -34,66 +34,66 @@
  "habit_reminder_settings": {
   "description": "习惯提醒",
   "type": "object",
-  "hint": "早安、洗澡、睡觉、喝水等定时提醒。",
+  "hint": "早安、洗澡、睡觉、喝水等固定时间的提醒",
   "items": {
    "enable_morning_report": {
     "type": "bool",
-    "description": "开启早安播报",
-    "hint": "每天定时推送早安播报，含天气、未来 24 小时日程与 Notion 待办。",
+    "description": "启用早安播报",
+    "hint": "每天定时推送天气、未来 24 小时日程与 Notion 待办",
     "default": true
    },
    "morning_report_time": {
     "type": "string",
     "description": "早安播报时间",
-    "hint": "格式 HH:MM，如 09:00。",
+    "hint": "24 小时制 HH:MM，如 09:00",
     "default": "09:00"
    },
    "enable_bath_reminder": {
     "type": "bool",
-    "description": "开启洗澡提醒",
-    "hint": "每天固定时间提醒洗澡。",
+    "description": "启用洗澡提醒",
+    "hint": "每天在设定时间提醒洗澡",
     "default": true
    },
    "bath_time": {
     "type": "string",
     "description": "洗澡提醒时间",
-    "hint": "格式 HH:MM，如 22:00。",
+    "hint": "24 小时制 HH:MM，如 22:00",
     "default": "22:00"
    },
    "enable_sleep_reminder": {
     "type": "bool",
-    "description": "开启睡觉提醒",
-    "hint": "每天固定时间提醒睡觉。",
+    "description": "启用睡觉提醒",
+    "hint": "每天在设定时间提醒睡觉",
     "default": true
    },
    "sleep_time": {
     "type": "string",
     "description": "睡觉提醒时间",
-    "hint": "格式 HH:MM，如 23:00。",
+    "hint": "24 小时制 HH:MM，如 23:00",
     "default": "23:00"
    },
    "enable_water_reminder": {
     "type": "bool",
-    "description": "开启喝水提醒",
-    "hint": "按间隔在设定时段内定时提醒喝水。",
+    "description": "启用喝水提醒",
+    "hint": "在开始与结束时间之间按间隔提醒喝水",
     "default": true
    },
    "water_interval": {
     "type": "int",
-    "description": "喝水提醒间隔（分钟）",
-    "hint": "每隔多少分钟提醒一次。",
+    "description": "喝水提醒间隔",
+    "hint": "两次提醒之间的分钟数",
     "default": 90
    },
    "water_start_time": {
     "type": "string",
     "description": "喝水提醒开始时间",
-    "hint": "格式 HH:MM，此时间前不提醒。",
+    "hint": "24 小时制 HH:MM，早于该时间不提醒",
     "default": "09:30"
    },
    "water_end_time": {
     "type": "string",
     "description": "喝水提醒结束时间",
-    "hint": "格式 HH:MM，此时间后不提醒。",
+    "hint": "24 小时制 HH:MM，晚于该时间不提醒",
     "default": "21:30"
    }
   }
@@ -101,55 +101,55 @@
  "calendar_sync_settings": {
   "description": "日历同步",
   "type": "object",
-  "hint": "Apple 日历与 WebCal 日历的同步配置。",
+  "hint": "Apple 日历与 WebCal 订阅的同步配置",
   "items": {
    "enable_apple_calendar_sync": {
     "type": "bool",
-    "description": "Apple 日历双向同步",
-    "hint": "同步 iCloud 日历事件到本地，支持读取与写入。",
+    "description": "启用 Apple 日历同步",
+    "hint": "读取 iCloud 日历事件并在本地增删，需先填下方认证信息",
     "default": false
    },
    "apple_calendar_sync_interval": {
     "type": "int",
-    "description": "Apple 日历同步间隔（分钟）",
-    "hint": "每隔多少分钟同步一次。",
+    "description": "Apple 日历同步间隔",
+    "hint": "两次同步之间的分钟数",
     "default": 30
    },
    "apple_calendar": {
     "type": "object",
-    "description": "Apple 日历认证配置",
-    "hint": "iCloud 登录凭证与目标日历。",
+    "description": "Apple 日历认证",
+    "hint": "iCloud 登录凭证与目标日历",
     "items": {
      "username": {
       "type": "string",
       "description": "Apple ID 邮箱",
-      "hint": "如 xxx@icloud.com，需开启两步验证。",
+      "hint": "如 xxx@icloud.com，账号需已开启双重认证",
       "default": ""
      },
      "app_password": {
       "type": "string",
-      "description": "Apple App 专用密码",
-      "hint": "不是登录密码！去 appleid.apple.com → 安全性 → 生成 App 专用密码。",
+      "description": "App 专用密码",
+      "hint": "不是 Apple ID 登录密码；在 appleid.apple.com 的安全性页面生成",
       "default": ""
      },
      "caldav_host": {
       "type": "string",
       "description": "CalDAV 服务器地址",
-      "hint": "留空使用 caldav.icloud.com。中国大陆区账号若被拒绝认证，可填 caldav.icloud.com.cn；若该地址仍不通，填网页版 iCloud 日历共享链接里自己的主机，形如 pXX-caldav.icloud.com.cn。",
+      "hint": "留空用 caldav.icloud.com；中国大陆账号认证被拒可改 caldav.icloud.com.cn；仍不通则填 iCloud 网页日历共享链接里的主机，形如 pXX-caldav.icloud.com.cn",
       "default": ""
      },
      "calendar_id": {
       "type": "string",
       "description": "目标日历 ID",
-      "hint": "仅支持日历 UUID，留空默认第一个日历。可用值见日志里的「可用日历」清单（形如 工作日 → UUID），也可从 CalDAV 地址 …/calendars/<UUID>/ 中取 UUID 段。",
+      "hint": "填日历 UUID，留空取第一个日历；可选值见日志里的「可用日历」清单，也可从 CalDAV 地址 …/calendars/<UUID>/ 中取",
       "default": ""
      }
     }
    },
    "webcal_urls": {
     "type": "list",
-    "description": "WebCal 共享日历链接",
-    "hint": "每行一个，如 webcal://pXXX-caldav.icloud.com.cn/published/...",
+    "description": "WebCal 订阅链接",
+    "hint": "每行一个只读日历链接，如 webcal://pXXX-caldav.icloud.com.cn/published/...",
     "default": []
    }
   }
@@ -157,67 +157,88 @@
  "external_services_settings": {
   "description": "外部服务",
   "type": "object",
-  "hint": "Notion 与天气服务的 API 凭据。",
+  "hint": "Notion 与天气服务的凭据",
   "items": {
-   "maton_api_key": {
+   "notion_token": {
     "type": "string",
-    "description": "Notion API Key（Maton 代理）",
-    "hint": "用于 Notion 待办同步，从 https://www.maton.ai 注册获取。",
+    "description": "Notion 令牌",
+    "hint": "在 https://www.notion.so/developers 创建个人访问令牌后复制，以 ntn_ 开头；需先在工作区设置里启用开发者功能",
     "default": ""
    },
-   "notion_db_ids": {
+   "notion_databases": {
     "type": "list",
-    "description": "Notion 数据库 ID 列表",
-    "hint": "每行一个，可带类型前缀，如 事务:xxxxxxxx 或 阅读:yyyyyyyy。",
+    "description": "Notion 数据库列表",
+    "hint": "每行一个，格式 名称:数据库ID，名称可省略；ID 是数据库链接里的 32 位字符，如 事务:1a2b3c4d5e6f70819aabbccddeeff001",
     "default": []
+   },
+   "notion_ignored_statuses": {
+    "type": "list",
+    "description": "播报忽略的状态",
+    "hint": "状态为这些选项的条目不进早安播报，如 已完成、已搁置；留空则只按状态分组过滤",
+    "default": [
+     "已完成",
+     "已搁置"
+    ]
+   },
+   "notion_due_horizon_days": {
+    "type": "int",
+    "description": "播报截止日窗口",
+    "hint": "只播报截止日期在今后 N 天内（含已逾期）的待办，单位天；0 表示不限",
+    "default": 7
+   },
+   "notion_max_todos": {
+    "type": "int",
+    "description": "播报显示条数",
+    "hint": "早安播报最多列出的 Notion 待办行数",
+    "default": 5
    },
    "weather_api_key": {
     "type": "string",
     "description": "心知天气 API Key",
-    "hint": "用于早安播报的天气数据，从 https://seniverse.com 获取（免费版够用）。",
+    "hint": "早安播报的天气数据来源，在 seniverse.com 申请，免费版够用",
     "default": ""
    },
    "weather_city": {
     "type": "string",
-    "description": "天气查询城市",
-    "hint": "填写城市名，如 北京、杭州、上海。",
+    "description": "天气城市",
+    "hint": "填城市名，如 北京、杭州、上海",
     "default": "北京"
    }
   }
  },
  "prompt_settings": {
-  "description": "提醒 Prompt 模板",
+  "description": "提醒模板",
   "type": "object",
-  "hint": "留空使用内置模板；填写后整段替换内置模板，插件不再追加约束。",
+  "hint": "留空用内置模板；填写后整段替换内置模板，插件不再追加约束",
   "items": {
    "prompt_morning": {
     "type": "string",
     "description": "早安播报模板",
-    "hint": "占位符：{date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}",
+    "hint": "可用占位符 {date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}",
     "default": ""
    },
    "prompt_bath": {
     "type": "string",
     "description": "洗澡提醒模板",
-    "hint": "占位符：{current_time} {default_time}",
+    "hint": "可用占位符 {current_time} {default_time}",
     "default": ""
    },
    "prompt_sleep": {
     "type": "string",
     "description": "睡觉提醒模板",
-    "hint": "占位符：{current_time} {default_time}",
+    "hint": "可用占位符 {current_time} {default_time}",
     "default": ""
    },
    "prompt_water": {
     "type": "string",
     "description": "喝水提醒模板",
-    "hint": "占位符：{current_time}",
+    "hint": "可用占位符 {current_time}",
     "default": ""
    },
    "prompt_schedule": {
     "type": "string",
     "description": "日程提醒模板",
-    "hint": "占位符：{item_title} {time_label} {ahead_label} {item_context}",
+    "hint": "可用占位符 {item_title} {time_label} {ahead_label} {item_context}",
     "default": ""
    }
   }

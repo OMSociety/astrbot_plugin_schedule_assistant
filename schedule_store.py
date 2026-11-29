@@ -23,6 +23,9 @@ class ScheduleItem:
     context: str = ""
     apple_uid: str | None = None
     all_day: bool = False
+    apple_calendar_id: str | None = None
+    apple_occurrence: str | None = None
+    apple_recurring: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -37,6 +40,9 @@ class ScheduleItem:
         context: str = "",
         apple_uid: str | None = None,
         all_day: bool = False,
+        apple_calendar_id: str | None = None,
+        apple_occurrence: str | None = None,
+        apple_recurring: bool = False,
     ) -> "ScheduleItem":
         return cls(
             title=title,
@@ -45,6 +51,9 @@ class ScheduleItem:
             context=context,
             apple_uid=apple_uid,
             all_day=all_day,
+            apple_calendar_id=apple_calendar_id,
+            apple_occurrence=apple_occurrence,
+            apple_recurring=apple_recurring,
         )
 
     @classmethod
@@ -57,6 +66,9 @@ class ScheduleItem:
             context=str(data.get("context") or ""),
             apple_uid=data.get("apple_uid") or None,
             all_day=bool(data.get("all_day", False)),
+            apple_calendar_id=data.get("apple_calendar_id") or None,
+            apple_occurrence=data.get("apple_occurrence") or None,
+            apple_recurring=bool(data.get("apple_recurring", False)),
         )
 
 
@@ -157,15 +169,23 @@ class ScheduleStore:
 
         async with self._lock:
             items = await self._load(umo)
-            by_uid = {item.apple_uid: item for item in items if item.apple_uid}
-            apple_uids: set[str] = set()
-            processed_uids: set[str] = set()
+            by_key = {
+                (item.apple_uid, item.apple_occurrence or ""): item
+                for item in items
+                if item.apple_uid
+            }
+            apple_keys: set[tuple[str, str]] = set()
+            processed_keys: set[tuple[str, str]] = set()
 
             for event in apple_events:
                 uid = event.get("uid")
-                if not uid or uid in processed_uids:
+                if not uid:
                     continue
-                processed_uids.add(uid)
+                occurrence = str(event.get("occurrence") or "")
+                key = (uid, occurrence)
+                if key in processed_keys:
+                    continue
+                processed_keys.add(key)
                 start_str = event.get("start") or ""
                 if not start_str:
                     continue
@@ -174,7 +194,7 @@ class ScheduleStore:
                     continue
                 if start_dt < lower or start_dt > future_cutoff:
                     continue
-                apple_uids.add(uid)
+                apple_keys.add(key)
 
                 wall = start_dt.astimezone(tz) if (tz and start_dt.tzinfo) else start_dt
                 all_day = bool(event.get("all_day", False))
@@ -196,8 +216,10 @@ class ScheduleStore:
                         end_str = end_wall.strftime("%Y-%m-%d %H:%M")
                 title = event.get("summary", "无标题")
                 context = event.get("description", "")
+                calendar_id = event.get("calendar_id") or None
+                recurring = bool(event.get("recurring", False))
 
-                local = by_uid.get(uid)
+                local = by_key.get(key)
                 if local is None:
                     new_item = ScheduleItem(
                         id=uuid4().hex[:8],
@@ -207,9 +229,12 @@ class ScheduleStore:
                         context=context,
                         apple_uid=uid,
                         all_day=all_day,
+                        apple_calendar_id=calendar_id,
+                        apple_occurrence=occurrence or None,
+                        apple_recurring=recurring,
                     )
                     items.append(new_item)
-                    by_uid[uid] = new_item
+                    by_key[key] = new_item
                     stats["added"] += 1
                     continue
 
@@ -219,19 +244,26 @@ class ScheduleStore:
                     or local.end_time != end_str
                     or local.context != context
                     or local.all_day != all_day
+                    or local.apple_calendar_id != calendar_id
+                    or local.apple_recurring != recurring
                 ):
                     local.title = title
                     local.time = schedule_time
                     local.end_time = end_str
                     local.context = context
                     local.all_day = all_day
+                    local.apple_calendar_id = calendar_id
+                    local.apple_recurring = recurring
                     stats["updated"] += 1
 
             if allow_delete:
                 before = len(items)
                 kept = []
                 for item in items:
-                    if not item.apple_uid or item.apple_uid in apple_uids:
+                    if not item.apple_uid:
+                        kept.append(item)
+                        continue
+                    if (item.apple_uid, item.apple_occurrence or "") in apple_keys:
                         kept.append(item)
                         continue
                     item_start = self._parse_event_time(item.time, tz)

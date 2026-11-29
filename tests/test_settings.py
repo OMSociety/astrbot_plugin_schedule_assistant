@@ -26,7 +26,11 @@ def test_load_nested_config():
         },
         "external_services_settings": {
             "weather_city": "杭州",
-            "notion_db_ids": ["事务:aaa"],
+            "notion_token": "secret",
+            "notion_databases": ["事务:aaa", "阅读:bbb"],
+            "notion_ignored_statuses": ["已完成"],
+            "notion_due_horizon_days": 3,
+            "notion_max_todos": 8,
         },
         "prompt_settings": {"prompt_water": "喝水 {current_time}"},
     }
@@ -38,7 +42,11 @@ def test_load_nested_config():
     assert settings.morning_report_time == "08:30"
     assert settings.water_interval == 60
     assert settings.weather_city == "杭州"
-    assert settings.notion_db_ids == ("事务:aaa",)
+    assert settings.notion_token == "secret"
+    assert settings.notion_databases == ("事务:aaa", "阅读:bbb")
+    assert settings.notion_ignored_statuses == ("已完成",)
+    assert settings.notion_due_horizon_days == 3
+    assert settings.notion_max_todos == 8
     assert settings.prompt_water == "喝水 {current_time}"
 
 

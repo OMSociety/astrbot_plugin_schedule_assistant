@@ -59,12 +59,13 @@ class MorningBriefing:
 
         notion_text: str | None = None
         if self.notion is not None:
-            tasks = await self.notion.get_pending_transactions()
+            tasks = await self.notion.pending_tasks()
             if tasks is None:
                 notion_text = "获取失败"
             else:
+                limit = max(1, self.settings.notion_max_todos)
                 lines = []
-                for task in tasks[:5]:
+                for task in tasks[:limit]:
                     ddl = notices.format_ddl(
                         str(task.get("ddl") or ""), self.settings.timezone
                     )

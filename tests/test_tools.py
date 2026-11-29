@@ -54,7 +54,7 @@ class FakeApple:
         self.calls.append(("create", kwargs))
         return self.uid
 
-    async def delete_event(self, uid):
+    async def delete_event(self, uid, calendar_id=None):
         self.calls.append(("delete", uid))
         return self.delete_ok
 
@@ -341,3 +341,24 @@ def test_delete_keeps_local_when_apple_delete_fails():
 
     assert "删除 Apple 日历事件失败" in result
     assert store.items[UMO] == [item]
+
+
+def test_delete_feed_sourced_item_skips_calendar_write():
+    store = FakeStore()
+    apple = FakeApple()
+    plugin, _ = _plugin(store, apple=apple)
+    item = ScheduleItem(
+        title="订阅来的课",
+        time=_tomorrow_at(9),
+        apple_uid="feed-uid",
+        apple_calendar_id="https://p218-caldav.icloud.com.cn/published/2/abc",
+    )
+    store.items[UMO] = [item]
+    delete = DeleteScheduleTool()
+    delete.inject(store, UMO, plugin)
+
+    result = asyncio.run(delete.call(_context(), schedule_id=item.id))
+
+    assert "已删除日程" in result
+    assert store.items[UMO] == []
+    assert apple.calls == []

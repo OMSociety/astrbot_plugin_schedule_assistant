@@ -132,14 +132,21 @@ def _timezone(plugin):
     return getattr(settings, "timezone", None) if settings else None
 
 
+def _is_feed_source(item: ScheduleItem) -> bool:
+    """订阅源（WebCal）事件只读，不能写回。"""
+    return (item.apple_calendar_id or "").startswith(
+        ("http://", "https://", "webcal://")
+    )
+
+
 @dataclass(config=dict(arbitrary_types_allowed=True))  # noqa: C408
 class CreateScheduleTool(FunctionTool[AstrAgentContext]):
     """创建新日程工具"""
 
     name: str = "create_schedule"
     description: str = (
-        "创建新日程。用于当用户想要添加一个日程安排时调用。"
-        "仅在插件配置的 user_umos 会话中可用；其他会话调用会返回未启用提示。"
+        "创建新日程。用户要添加日程安排时调用。仅创建本地日程，不同步到 Notion。"
+        "仅在插件配置的 user_umos 会话中可用。"
     )
     parameters: dict = Field(
         default_factory=lambda: {
@@ -273,8 +280,8 @@ class DeleteScheduleTool(FunctionTool[AstrAgentContext]):
 
     name: str = "delete_schedule"
     description: str = (
-        "删除日程。用于当用户想要取消或删除一个日程时调用。"
-        "仅在插件配置的 user_umos 会话中可用；其他会话调用会返回未启用提示。"
+        "删除日程。用户要取消或删除日程时调用。给日程 ID 精确删除，或给标题关键词按模糊匹配删除。"
+        "仅在插件配置的 user_umos 会话中可用。"
     )
     parameters: dict = Field(
         default_factory=lambda: {
@@ -309,11 +316,23 @@ class DeleteScheduleTool(FunctionTool[AstrAgentContext]):
     async def _delete_from_apple(self, item: ScheduleItem) -> bool:
         if not item.apple_uid:
             return True
+        if item.apple_recurring:
+            logger.info(
+                "周期事件不删除日历主记录，只在本地移除该次: "
+                f"title={item.title} uid={item.apple_uid}"
+            )
+            return True
+        if _is_feed_source(item):
+            logger.info(
+                "订阅源事件只读，只在本地移除: "
+                f"title={item.title} source={item.apple_calendar_id}"
+            )
+            return True
         apple = getattr(self._plugin, "apple", None) if self._plugin else None
         if apple is None:
             return True
         try:
-            if await apple.delete_event(item.apple_uid):
+            if await apple.delete_event(item.apple_uid, item.apple_calendar_id):
                 return True
             logger.warning(
                 "Apple 日历删除未成功，本地日程保持不动: "
@@ -371,8 +390,8 @@ class ListSchedulesTool(FunctionTool[AstrAgentContext]):
 
     name: str = "list_schedules"
     description: str = (
-        "查看日程列表。用于当用户想要查看自己有哪些日程安排时调用。"
-        "仅在插件配置的 user_umos 会话中可用；其他会话调用会返回未启用提示。"
+        "查看日程列表。用户要查看自己有哪些日程安排时调用。按开始时间升序返回，可指定看未来几天。"
+        "仅在插件配置的 user_umos 会话中可用。"
     )
     parameters: dict = Field(
         default_factory=lambda: {
@@ -466,8 +485,8 @@ class UpdateScheduleTool(FunctionTool[AstrAgentContext]):
 
     name: str = "update_schedule"
     description: str = (
-        "修改日程。用于当用户想要修改某个日程的时间、标题或备注时调用。"
-        "仅在插件配置的 user_umos 会话中可用；其他会话调用会返回未启用提示。"
+        "修改日程。用户要修改日程的时间、标题或备注时调用。只给要改的字段，其余保持不变。"
+        "仅在插件配置的 user_umos 会话中可用。"
     )
     parameters: dict = Field(
         default_factory=lambda: {
@@ -527,6 +546,18 @@ class UpdateScheduleTool(FunctionTool[AstrAgentContext]):
     async def _sync_to_apple(self, umo: str, item: ScheduleItem) -> None:
         if not item.apple_uid:
             return
+        if item.apple_recurring:
+            logger.info(
+                "周期事件不改写日历主记录，只保留本地修改: "
+                f"title={item.title} uid={item.apple_uid}"
+            )
+            return
+        if _is_feed_source(item):
+            logger.info(
+                "订阅源事件只读，改动只保留在本地: "
+                f"title={item.title} source={item.apple_calendar_id}"
+            )
+            return
         apple = getattr(self._plugin, "apple", None) if self._plugin else None
         if apple is None:
             return
@@ -542,6 +573,7 @@ class UpdateScheduleTool(FunctionTool[AstrAgentContext]):
                 summary=item.title,
                 start=start,
                 end=end,
+                calendar_id=item.apple_calendar_id,
                 description=item.context,
                 all_day=item.all_day,
                 uid=item.apple_uid,
