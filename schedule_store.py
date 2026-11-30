@@ -157,6 +157,9 @@ class ScheduleStore:
 
         ``allow_delete`` 只在调用方确认本轮读取完整时传 True；读取不完整时，
         缺席的 UID 与「事件已被删除」无法区分，此时只做新增与更新。
+
+        获删除授权时，苹果来源的条目只要不是「未来超出窗口」就按缺席删除：
+        窗口外的历史既无法核对也不再参与提醒，留着只会越积越多。
         """
         stats = {"added": 0, "updated": 0, "deleted": 0}
         if not apple_events:
@@ -267,9 +270,7 @@ class ScheduleStore:
                         kept.append(item)
                         continue
                     item_start = self._parse_event_time(item.time, tz)
-                    if item_start is not None and (
-                        item_start < lower or item_start > future_cutoff
-                    ):
+                    if item_start is not None and item_start > future_cutoff:
                         kept.append(item)
                         continue
                 stats["deleted"] = before - len(kept)

@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 修复 WebCal 源返回 404 时被当成空日历、从而把本地日程当作已删除的问题；状态码非 2xx 现在记为读取失败，本轮不做删除。
 - 修复长标题在折行处被截断，以及标题与备注里的逗号、分号、反斜杠、换行丢失的问题。
+- 修复日历里已经过去的事件永远留在本地日程里的问题：获得删除授权后，苹果来源的条目只在「未来超出同步窗口」时保留。
+- 修复提示词模板配置项只能单行输入的问题，五个模板改为多行文本框。
 - 九个 LLM 工具的说明统一表述风格。
 
 ### 移除
@@ -68,6 +70,8 @@ Notion has to be configured again after 2.3.0. The plugin now talks to the offic
 
 - Fixed a WebCal feed answering 404 being taken for an empty calendar, which made the local copies look deleted; a non-2xx status is now a read failure and no deletion happens in that round.
 - Fixed long summaries being cut at a folded line, and commas, semicolons, backslashes and line breaks being lost in summaries and notes.
+- Fixed events that already happened staying in the local schedule forever: with delete permission, calendar-sourced items are kept only when they lie beyond the sync window in the future.
+- Fixed the prompt template settings accepting a single line only; all five templates are now multi-line text boxes.
 - The descriptions of all nine LLM tools now share one wording style.
 
 ### Removed

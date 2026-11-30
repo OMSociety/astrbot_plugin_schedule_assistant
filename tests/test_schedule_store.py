@@ -171,6 +171,44 @@ def test_events_outside_window_ignored():
     asyncio.run(scenario())
 
 
+def test_sync_drops_past_and_keeps_future_and_local_items():
+    store = _store()
+
+    async def scenario():
+        now = datetime.now(TZ)
+        past = now - timedelta(days=3)
+        ahead = now + timedelta(days=10)
+        await store.add_item(
+            "u",
+            ScheduleItem(
+                title="旧课",
+                time=past.strftime("%Y-%m-%d %H:%M"),
+                apple_uid="past",
+            ),
+        )
+        await store.add_item(
+            "u",
+            ScheduleItem(
+                title="远期",
+                time=ahead.strftime("%Y-%m-%d %H:%M"),
+                apple_uid="ahead",
+            ),
+        )
+        await store.add_item("u", ScheduleItem(title="自己记的"))
+
+        stats = await store.sync_from_apple_calendar(
+            "u", [_event("keep")], allow_delete=True, now=now
+        )
+        assert stats["deleted"] == 1
+        assert {i.title for i in await store.list_items("u")} == {
+            "远期",
+            "自己记的",
+            "事件",
+        }
+
+    asyncio.run(scenario())
+
+
 def test_all_day_and_end_time_format():
     store = _store()
 

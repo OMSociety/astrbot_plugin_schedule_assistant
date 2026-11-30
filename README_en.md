@@ -76,6 +76,7 @@ The built-in prompts are short task instructions with data; a custom prompt repl
 **How events are read:**
 - Only the events inside a window are read (two days for the morning briefing, seven for the periodic sync), one request per calendar each round
 - Recurring events are expanded into individual occurrences, and commas, semicolons, backslashes and line breaks in summaries and notes are preserved
+- Events that already happened are removed on sync; locally kept calendar events are those inside the window plus future ones
 - WebCal feeds are read-only: their events live locally, and edits or deletions are not written back to the feed
 
 **Required fields:**
