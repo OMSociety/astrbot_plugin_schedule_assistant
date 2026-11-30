@@ -141,7 +141,7 @@
       "hint": "Leave empty to use the built-in templates; a filled field replaces one wholesale and the plugin adds no further constraints",
       "prompt_morning": {
         "description": "Morning briefing template",
-        "hint": "Available placeholders: {date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}"
+        "hint": "可用占位符 {date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos} {notion_block}"
       },
       "prompt_bath": {
         "description": "Bath reminder template",

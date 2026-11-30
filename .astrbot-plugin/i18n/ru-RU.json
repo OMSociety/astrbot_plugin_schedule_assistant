@@ -141,7 +141,7 @@
       "hint": "Пусто — встроенные шаблоны; заполненное поле полностью заменяет шаблон, и плагин ничего не добавляет",
       "prompt_morning": {
         "description": "Шаблон утренней сводки",
-        "hint": "Доступные подстановки: {date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}"
+        "hint": "可用占位符 {date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos} {notion_block}"
       },
       "prompt_bath": {
         "description": "Шаблон напоминания о ванне",

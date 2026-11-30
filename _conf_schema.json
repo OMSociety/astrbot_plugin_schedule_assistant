@@ -214,7 +214,7 @@
    "prompt_morning": {
     "type": "string",
     "description": "早安播报模板",
-    "hint": "可用占位符 {date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}",
+    "hint": "可用占位符 {date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos} {notion_block}",
     "default": ""
    },
    "prompt_bath": {
