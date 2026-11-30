@@ -5,7 +5,7 @@
 ## 项目定位
 
 AstrBot 插件（Star），提供早安播报、习惯提醒、日程提醒与 LLM 日程管理，可同步 Apple 日历与 Notion 待办，并通过 LLM 工具读写 Notion 数据库。
-Python 3.10+，宿主为 AstrBot 4.29.4（稳定 API）；测试与 lint 使用宿主虚拟环境。
+Python 3.10+，宿主为 AstrBot 4.29.4（稳定 API）。与 MaiBot 同构插件 `maibot_plugin_schedule_assistant` 同业务、同外部客户端。
 
 ## 目录职责
 
@@ -22,7 +22,9 @@ Python 3.10+，宿主为 AstrBot 4.29.4（稳定 API）；测试与 lint 使用�
 - `notion_props.py`：Notion 属性编解码，纯函数、无网络与宿主依赖；与 MaiBot 同构插件共用同一份代码。
 - `tools/schedule_tools.py`：4 个日程工具。
 - `tools/notion_tools.py`：5 个 Notion 数据库工具（看库、查库、最近待办、新建、修改）。
-- `tests/`：pytest 测试。
+- `_conf_schema.json`、`.astrbot-plugin/i18n/{zh-CN,en-US,ja-JP,ru-RU}.json`：配置面板的字段定义与四语文案。
+- `settings.py`：把宿主配置解析成 `Settings`，含 `parse_notion_databases()` 与 `parse_target()`。
+- `tests/`：pytest 测试；`tests/conftest.py` 把仓库注册成 `schedule_assistant` 包。
 
 ## 架构边界
 
@@ -32,7 +34,9 @@ Python 3.10+，宿主为 AstrBot 4.29.4（稳定 API）；测试与 lint 使用�
 - 推送文本只在 `notices.py` 组装，提示词模板只在 `prompts.py`。`scheduling.py` 不拼长文案。
 - LLM 工具只从 `context.context.event.unified_msg_origin` 取当前会话，不缓存身份。
 - 时区只取 `Settings.timezone`；不得在业务代码里硬编码 `Asia/Shanghai`。
-- 所有推送为纯文本；不得引入 Markdown 渲染或平台降级分支。
+- 日志只走 `from astrbot.api import logger`：插件源码不得 `import logging`，也不得 `logging.getLogger(__name__)` 兜底，否则上架审核直接驳回。
+- 共享的五个文件不 import 宿主模块，因此也不 import `logging`：日志记录器只由构造函数注入，未注入时静默跳过，不设任何兜底 logger（`notion_client.py` 的 `_warn`、`apple_calendar.py` 的 `_log` 即此形态）。
+- 所有推送为纯文本，不引入 Markdown 渲染或平台降级分支：平台侧会自行降级 Markdown，模板里写表格或标题会被压平，否则实际效果与预期不符。
 
 ## 生命周期与调度
 
@@ -55,6 +59,23 @@ Python 3.10+，宿主为 AstrBot 4.29.4（稳定 API）；测试与 lint 使用�
 - AstrBot 4.29.4 的主动 Agent 路径：cron manager 构造 `CronMessageEvent`，主 Agent 按会话人格与历史生成正文，并调用 `send_message_to_user` 发送。
 - 4.30 计划提供 `ctx.agent`（`AgentService.run_turn`，默认由 Core 发送）。迁移时替换 `scheduling.py` 的任务说明组装，保留 `schedule_store.py` 与工具；在 4.29.4 上不得引用该接口。
 
+## 跨仓同步
+
+- 以下五个文件与 MaiBot 仓 `maibot_plugin_schedule_assistant` 逐字节一致：`notion_props.py`、`notion_client.py`、`ical.py`、`caldav_client.py`、`apple_calendar.py`。改任一侧必须在另一侧同步同一份内容并核对哈希（`Get-FileHash` 或 `sha256sum`），不写平台差异分支、不加条件导入。
+- 两侧不一致时以本仓为源：核对差异、在本仓定稿后再同步到 MaiBot 仓，不要在两边分别改出一个折中版本。
+- 共享文件只用标准库与 `aiohttp`、`python-dateutil` 这类通用依赖，不 import 宿主 `astrbot` 或 MaiBot SDK；日志记录器由调用方注入，不 import `logging`。
+- `schedule_store.py` 是例外：本仓走宿主 KV，MaiBot 仓写文件。只同步数据结构与同步算法，不同步后端。
+- 两仓插件版本同号发布。日常功能改动不碰版本号，发版由明确指令触发。
+
+## 配置与 i18n
+
+- 新增或改名配置项时，同一次改动里必须一起改：`settings.py` 的字段与解析、`_conf_schema.json`、四份 `.astrbot-plugin/i18n/*.json`、四份 README 的配置表与「快速配置模板」段、`tests/test_settings.py` 的断言。缺任何一处都会让面板文案与代码对不上。
+- i18n 以 `zh-CN.json` 为基准（含 `metadata` 与 `config` 两棵子树），其余三语按键路径一一对应，键名与占位符（如 `{notion_block}`）逐字保留。
+- i18n 文案体例：组与项标题用名词短语，布尔项以「启用」开头；`hint` 按「用途 → 怎么填 → 注意或默认」用分号连接、句末不加标点、示例用「如」、单位写正文。
+- 配置项类型决定面板控件：`string` 渲染单行输入，`text` 渲染多行文本框（提示词模板必须用 `text`）。
+- 版本号在三处，改版本时一起改：`metadata.yaml` 的 `version`、`__init__.py` 的 `__version__`、`CHANGELOG.md` 的版本条目。README 的版本徽章是 shields 动态徽章，不需要手改。
+- 新增定时提醒不只是一条配置：`settings.py` 字段、`scheduling.py` 的 `_register_basic_jobs()` 注册与默认值常量、`prompts.py` 的内置模板、`notices.py` 的文本组装各改一处，`scheduling.py` 里不拼长文案。
+
 ## 验证
 
 提交前依次通过：
@@ -65,12 +86,19 @@ python -m ruff check .
 python -m pytest tests -q
 ```
 
-涉及调度、配置或生命周期的改动，另在宿主实例热重载后确认：日志无异常、`list_jobs` 只有前缀匹配的 job、目标会话能收到推送。
+- 测试要导入宿主的 `astrbot` 包：在没有安装宿主的解释器里跑，`test_briefing.py`、`test_notices.py`、`test_schedule_store.py`、`test_scheduling.py`、`test_tools.py` 五个文件会直接收集失败。用宿主自带的虚拟环境，并把宿主源码目录放进 `PYTHONPATH`。
+- 涉及调度、配置或生命周期的改动，另在宿主实例热重载后确认：日志无异常、`list_jobs` 只有前缀匹配的 job、目标会话能收到推送。热重载未开启的实例，复制文件后需在面板手动重载。
+- 新增行为至少配一条用例；能并进现有测试文件的，不新建文件。
+
+## 提交与发版
+
+- 提交前缀：`feat`、`fix`、`docs`、`chore`、`test`、`style`；破坏性变更加 `!`（如 `feat!:`）。
+- 发版顺序：commit → 注释 tag `v<x.y.z>` → `git push origin main <tag>` → `gh release create`，Release 正文与该版本 CHANGELOG 条目的中英两段逐字镜像。
 
 ## 禁止
 
-- 不引入 `requests`、`apscheduler`。
-- 不新增 persona、昵称、Markdown 相关配置。
-- 不自动修改 `metadata.yaml` 的版本号、不打 tag、不发 Release；发版需明确指令。
-- 不把用户配置、密钥或运行时数据写入仓库。
-- 不引入 Maton 或其他 Notion 网关，不为旧配置项名保留兼容分支。
+- 不引入 `requests`、`apscheduler`：宿主已提供异步 HTTP 与 cron manager，混入同步库或第二套调度会与主动 Agent 路径冲突。
+- 不新增 persona、昵称、Markdown 相关配置：推送为纯文本，平台侧会自动降级 Markdown，模板里写表格反而不稳。
+- 不自动修改 `metadata.yaml` 的版本号、不打 tag、不发 Release：发版需明确指令。
+- 不把用户配置、密钥或运行时数据写入仓库：`data/` 与宿主配置含个人日程与明文令牌。
+- 不引入 Maton 或其他 Notion 网关，不为旧配置项名保留兼容分支：Notion 走官方 API。
