@@ -212,31 +212,31 @@
   "hint": "留空用内置模板；填写后整段替换内置模板，插件不再追加约束",
   "items": {
    "prompt_morning": {
-    "type": "string",
+    "type": "text",
     "description": "早安播报模板",
     "hint": "可用占位符 {date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos} {notion_block}",
     "default": ""
    },
    "prompt_bath": {
-    "type": "string",
+    "type": "text",
     "description": "洗澡提醒模板",
     "hint": "可用占位符 {current_time} {default_time}",
     "default": ""
    },
    "prompt_sleep": {
-    "type": "string",
+    "type": "text",
     "description": "睡觉提醒模板",
     "hint": "可用占位符 {current_time} {default_time}",
     "default": ""
    },
    "prompt_water": {
-    "type": "string",
+    "type": "text",
     "description": "喝水提醒模板",
     "hint": "可用占位符 {current_time}",
     "default": ""
    },
    "prompt_schedule": {
-    "type": "string",
+    "type": "text",
     "description": "日程提醒模板",
     "hint": "可用占位符 {item_title} {time_label} {ahead_label} {item_context}",
     "default": ""

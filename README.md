@@ -195,11 +195,11 @@ qq:GroupMessage:987654321
 
 | 配置项 | 类型 | 默认 | 说明 |
 |--------|------|------|------|
-| `prompt_morning` | string | `""` | 早安播报提示词。占位符：`{date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}` |
-| `prompt_bath` | string | `""` | 洗澡提醒提示词。占位符：`{current_time}` |
-| `prompt_sleep` | string | `""` | 睡觉提醒提示词。占位符：`{current_time}` |
-| `prompt_water` | string | `""` | 喝水提醒提示词。占位符：`{current_time}` |
-| `prompt_schedule` | string | `""` | 日程提醒提示词。占位符：`{item_title} {time_label} {ahead_label} {item_context}` |
+| `prompt_morning` | text | `""` | 早安播报提示词。占位符：`{date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}` |
+| `prompt_bath` | text | `""` | 洗澡提醒提示词。占位符：`{current_time}` |
+| `prompt_sleep` | text | `""` | 睡觉提醒提示词。占位符：`{current_time}` |
+| `prompt_water` | text | `""` | 喝水提醒提示词。占位符：`{current_time}` |
+| `prompt_schedule` | text | `""` | 日程提醒提示词。占位符：`{item_title} {time_label} {ahead_label} {item_context}` |
 
 > 留空时使用内置模板（任务说明与数据）。填写后整段接管，插件不再追加任何约束；纯文本推送，可自行在提示词里写明表达要求。
 

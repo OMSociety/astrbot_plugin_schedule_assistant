@@ -193,11 +193,11 @@ qq:GroupMessage:987654321
 
 | 項目 | 型 | 既定値 | 説明 |
 |------|----|--------|------|
-| `prompt_morning` | string | `""` | 朝のプロンプト。プレースホルダー：`{date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}` |
-| `prompt_bath` | string | `""` | 入浴。`{current_time}` |
-| `prompt_sleep` | string | `""` | 就寝。`{current_time}` |
-| `prompt_water` | string | `""` | 水分補給。`{current_time}` |
-| `prompt_schedule` | string | `""` | 予定。`{item_title} {time_label} {ahead_label} {item_context}` |
+| `prompt_morning` | text | `""` | 朝のプロンプト。プレースホルダー：`{date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}` |
+| `prompt_bath` | text | `""` | 入浴。`{current_time}` |
+| `prompt_sleep` | text | `""` | 就寝。`{current_time}` |
+| `prompt_water` | text | `""` | 水分補給。`{current_time}` |
+| `prompt_schedule` | text | `""` | 予定。`{item_title} {time_label} {ahead_label} {item_context}` |
 
 > 空欄なら内蔵プロンプト（データ部・執筆要件・出力要件）を使います。入力した場合はすべて置き換わり、プラグインは追加の制約を付けません。配信はプレーンテキストなので、「本文のみ、システムに触れない」などの指示は自分で書いてください。
 

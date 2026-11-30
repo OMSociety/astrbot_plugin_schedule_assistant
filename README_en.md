@@ -193,11 +193,11 @@ The label is optional: a bare ID works too. The ID is the 32-character hex strin
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `prompt_morning` | string | `""` | Morning prompt. Placeholders: `{date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}` |
-| `prompt_bath` | string | `""` | Bath prompt. Placeholders: `{current_time}` |
-| `prompt_sleep` | string | `""` | Sleep prompt. Placeholders: `{current_time}` |
-| `prompt_water` | string | `""` | Water prompt. Placeholders: `{current_time}` |
-| `prompt_schedule` | string | `""` | Schedule prompt. Placeholders: `{item_title} {time_label} {ahead_label} {item_context}` |
+| `prompt_morning` | text | `""` | Morning prompt. Placeholders: `{date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}` |
+| `prompt_bath` | text | `""` | Bath prompt. Placeholders: `{current_time}` |
+| `prompt_sleep` | text | `""` | Sleep prompt. Placeholders: `{current_time}` |
+| `prompt_water` | text | `""` | Water prompt. Placeholders: `{current_time}` |
+| `prompt_schedule` | text | `""` | Schedule prompt. Placeholders: `{item_title} {time_label} {ahead_label} {item_context}` |
 
 > Empty means the built-in prompt (data block, writing requirement and output requirement). A non-empty value takes over completely: the plugin appends no writing or output constraints. Pushes are plain text, so write rules such as "output the body only, never mention the system" yourself.
 

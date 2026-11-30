@@ -193,11 +193,11 @@ qq:GroupMessage:987654321
 
 | Параметр | Тип | По умолчанию | Описание |
 |----------|-----|--------------|----------|
-| `prompt_morning` | string | `""` | Плейсхолдеры: `{date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}` |
-| `prompt_bath` | string | `""` | `{current_time}` |
-| `prompt_sleep` | string | `""` | `{current_time}` |
-| `prompt_water` | string | `""` | `{current_time}` |
-| `prompt_schedule` | string | `""` | `{item_title} {time_label} {ahead_label} {item_context}` |
+| `prompt_morning` | text | `""` | Плейсхолдеры: `{date} {weekday} {weather_current} {weather_forecast} {agenda} {notion_todos}` |
+| `prompt_bath` | text | `""` | `{current_time}` |
+| `prompt_sleep` | text | `""` | `{current_time}` |
+| `prompt_water` | text | `""` | `{current_time}` |
+| `prompt_schedule` | text | `""` | `{item_title} {time_label} {ahead_label} {item_context}` |
 
 > Пустое значение — встроенный промпт (данные, требования к тексту и выводу). Непустое заменяет его целиком: плагин не добавляет своих требований. Отправка идёт простым текстом, поэтому правила вроде «только текст, не упоминай систему» пишите сами.
 
