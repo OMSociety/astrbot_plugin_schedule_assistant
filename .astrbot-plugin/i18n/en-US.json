@@ -21,7 +21,7 @@
       },
       "schedule_reminder_minutes": {
         "description": "Lead time",
-        "hint": "How many minutes before the start the reminder fires; all-day items are not reminded"
+        "hint": "How many minutes before the start the reminder fires, 0 for at-start; all-day items are not reminded"
       }
     },
     "habit_reminder_settings": {

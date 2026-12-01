@@ -10,6 +10,40 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-02
+
+### 新增
+
+- 日程提醒的提前量支持 0：`schedule_reminder_minutes` 填 0 时日程开始即提醒，文案为「即将开始」；全天日程仍不提醒
+
+### 变更
+
+- 宿主基线抬到 AstrBot 4.30.0：`metadata.yaml` 补 `astrbot_version: ">=4.30.0"` 作为加载门槛，低于该版本的实例拒绝加载；同时补 `short_desc` 与 `category`，市场卡片显示一句话简介并归入 productivity 分类
+- LLM 工具的类型导入改走公开面：`FunctionTool` 取自 `astrbot.api`，`AstrAgentContext` 与 `ContextWrapper` 取自 `astrbot.api.agents`
+- 配置面板中日程提醒、日历同步、外部服务、提醒模板四组默认折叠，基础设置保持展开；键名与默认值不变
+- 四份 README 与 AGENTS.md 按 4.30 的主动 Agent 投递路径重述：插件按时刻整理数据、写好任务说明交给 active job，cron manager 唤醒目标会话的主 Agent 生成正文并经 `send_message_to_user` 发送
+
+### 修复
+
+- 未来任务面板里的任务补上可读说明：基础播报显示播报内容，日程与喝水推送显示「日程提醒：<标题>」「喝水提醒」，不再回落成一串任务 ID
+- `create_schedule` 的说明改为如实描述能力，不再声称日程不同步到日历；九个工具的说明里删掉与运行期校验重复的会话限制提示
+
+### Added
+
+- The reminder lead time accepts 0: with `schedule_reminder_minutes` set to 0 the reminder fires as the event starts and reads "即将开始"; all-day events still do not remind
+
+### Changed
+
+- Host baseline moved to AstrBot 4.30.0: `metadata.yaml` declares `astrbot_version: ">=4.30.0"` as a load gate, so older instances refuse the plugin; it also gains `short_desc` and `category`, so the market card shows a one-line summary and the plugin is filed under productivity
+- LLM tools import their types from the public surface: `FunctionTool` from `astrbot.api`, `AstrAgentContext` and `ContextWrapper` from `astrbot.api.agents`
+- Four configuration groups — schedule reminders, calendar sync, external services and reminder prompts — start collapsed, while basic settings stay expanded; key names and defaults are unchanged
+- The four READMEs and AGENTS.md describe the 4.30 proactive Agent delivery path: the plugin assembles the data and a task note at the right time and hands them to an active job, and the cron manager wakes the main Agent of the target session to write the message and send it through `send_message_to_user`
+
+### Fixed
+
+- Tasks in the future-task panel carry readable descriptions: broadcasts show what they broadcast, and schedule and water pushes are labelled `日程提醒：<标题>` and `喝水提醒` instead of falling back to a task id
+- The `create_schedule` description states what the tool does and no longer claims events skip the calendar; the nine tool descriptions drop the session restriction already enforced at runtime
+
 ## [2.3.1] - 2026-11-30
 
 ### 修复

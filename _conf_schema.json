@@ -16,6 +16,7 @@
   "description": "日程提醒",
   "type": "object",
   "hint": "日程临近时的提醒开关与提前量",
+  "collapsed": true,
   "items": {
    "enable_schedule_reminder": {
     "type": "bool",
@@ -26,7 +27,7 @@
    "schedule_reminder_minutes": {
     "type": "int",
     "description": "提醒提前量",
-    "hint": "日程开始前多少分钟触发提醒，单位分钟；全天日程不提醒",
+    "hint": "日程开始前多少分钟触发提醒，0 表示到点提醒；全天日程不提醒",
     "default": 10
    }
   }
@@ -102,6 +103,7 @@
   "description": "日历同步",
   "type": "object",
   "hint": "Apple 日历与 WebCal 订阅的同步配置",
+  "collapsed": true,
   "items": {
    "enable_apple_calendar_sync": {
     "type": "bool",
@@ -158,6 +160,7 @@
   "description": "外部服务",
   "type": "object",
   "hint": "Notion 与天气服务的凭据",
+  "collapsed": true,
   "items": {
    "notion_token": {
     "type": "string",
@@ -210,6 +213,7 @@
   "description": "提醒模板",
   "type": "object",
   "hint": "留空用内置模板；填写后整段替换内置模板，插件不再追加约束",
+  "collapsed": true,
   "items": {
    "prompt_morning": {
     "type": "text",

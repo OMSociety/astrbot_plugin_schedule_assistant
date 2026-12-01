@@ -21,7 +21,7 @@
       },
       "schedule_reminder_minutes": {
         "description": "事前通知の幅",
-        "hint": "予定開始の何分前に通知するか（分単位）；終日の予定は通知しません"
+        "hint": "予定開始の何分前に通知するか（0 なら開始時刻ちょうど）；終日の予定は通知しません"
       }
     },
     "habit_reminder_settings": {

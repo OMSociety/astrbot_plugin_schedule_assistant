@@ -8,10 +8,8 @@ from __future__ import annotations
 
 import json
 
-from astrbot.api import logger
-from astrbot.core.agent.run_context import ContextWrapper
-from astrbot.core.agent.tool import FunctionTool
-from astrbot.core.astr_agent_context import AstrAgentContext
+from astrbot.api import FunctionTool, logger
+from astrbot.api.agents import AstrAgentContext, ContextWrapper
 from pydantic import Field
 from pydantic.dataclasses import dataclass
 
@@ -106,7 +104,6 @@ class NotionListDatabasesTool(FunctionTool[AstrAgentContext]):
         "列出已配置的 Notion 数据库及其属性结构；新建或修改页面前先调用它，"
         "确认属性名与可选项；给了 query 就改为在工作区里搜索数据库，"
         "返回的 id 可直接用于其他工具。"
-        "仅在插件配置的 user_umos 会话中可用。"
     )
     parameters: dict = Field(
         default_factory=lambda: {
@@ -201,7 +198,6 @@ class NotionQueryDatabaseTool(FunctionTool[AstrAgentContext]):
         "equals/does_not_equal，多选 contains/does_not_contain，勾选 equals，"
         "通用 is_empty/is_not_empty；sorts 形如 "
         '[{"property": "截止日", "direction": "ascending"}]。'
-        "仅在插件配置的 user_umos 会话中可用。"
     )
     parameters: dict = Field(
         default_factory=lambda: {
@@ -293,7 +289,6 @@ class NotionCreatePageTool(FunctionTool[AstrAgentContext]):
         "2026-03-11 09:00 或 2026-03-11 ~ 2026-03-15，勾选给 true 或 false；"
         "公式、汇总、创建时间等只读属性不能写；属性名不确定时先调用 "
         "notion_list_databases(with_schema=true)。"
-        "仅在插件配置的 user_umos 会话中可用。"
     )
     parameters: dict = Field(
         default_factory=lambda: {
@@ -353,7 +348,6 @@ class NotionUpdatePageTool(FunctionTool[AstrAgentContext]):
         "notion_query_database 查到；properties 写法同 notion_create_page，"
         "只给要改的属性，日期设为 null 表示清空；archive 为 true 归档（移入回收站）、"
         "false 恢复、不给则不动归档状态。"
-        "仅在插件配置的 user_umos 会话中可用。"
     )
     parameters: dict = Field(
         default_factory=lambda: {
@@ -424,7 +418,6 @@ class NotionRecentTodosTool(FunctionTool[AstrAgentContext]):
         "按截止日升序并附状态与页面 id；database 填库名或库 ID 可只看一个库；"
         "include_completed 为 true 时不再按状态过滤，改为按最近修改倒序列出，"
         "用于找回刚被改过状态（含误标为已完成）的那条。"
-        "仅在插件配置的 user_umos 会话中可用。"
     )
     parameters: dict = Field(
         default_factory=lambda: {

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from schedule_assistant.apple_calendar import AppleCalendar
@@ -143,9 +144,11 @@ def test_webcal_404_is_an_issue_not_an_empty_calendar() -> None:
 
 
 def test_webcal_reads_events_from_a_valid_feed() -> None:
+    # 订阅源读取按「昨天到七天后」取窗，事件日期必须落在当天窗口内。
+    today = datetime.now(TZ).date()
     feed = (
         "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:holiday-1\r\n"
-        "SUMMARY:国庆节\r\nDTSTART;VALUE=DATE:20261201\r\n"
+        f"SUMMARY:国庆节\r\nDTSTART;VALUE=DATE:{today:%Y%m%d}\r\n"
         "END:VEVENT\r\nEND:VCALENDAR\r\n"
     ).encode()
 
@@ -181,6 +184,7 @@ def test_webcal_reads_events_from_a_valid_feed() -> None:
     events, issues = run(apple.get_all_events(days=7))
     assert issues == []
     assert [item["summary"] for item in events] == ["国庆节"]
+    assert events[0]["start"] == today.isoformat()
     assert events[0]["calendar_id"] == "webcal://example.com/holidays.ics"
 
 

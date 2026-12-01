@@ -5,7 +5,7 @@
 ## 项目定位
 
 AstrBot 插件（Star），提供早安播报、习惯提醒、日程提醒与 LLM 日程管理，可同步 Apple 日历与 Notion 待办，并通过 LLM 工具读写 Notion 数据库。
-Python 3.10+，宿主为 AstrBot 4.29.4（稳定 API）。与 MaiBot 同构插件 `maibot_plugin_schedule_assistant` 同业务、同外部客户端。
+宿主为 AstrBot 4.30.0。与 MaiBot 同构插件 `maibot_plugin_schedule_assistant` 同业务、同外部客户端。
 
 ## 目录职责
 
@@ -44,7 +44,9 @@ Python 3.10+，宿主为 AstrBot 4.29.4（稳定 API）。与 MaiBot 同构插�
 - 插件创建的 job 名必须以 `日程助手` 开头（`settings.JOB_PREFIX`）。
 - basic job 一律 `persistent=False`；一次性推送用 `run_once=True` + `run_at` + `persistent=False`。
 - 启动时先删除所有前缀 job，再按 `settings.target_umos` 重新注册，避免重启后残留任务重复触发。
+- 注册 basic job 与 active job 都必须传 `description`：宿主面板按它显示任务名，缺失时回落成 job_id。播报写播报内容，推送写「推送：<种类>」「日程提醒：<标题>」。
 - 目标会话只来自 `settings.target_umos`，经 `parse_target()` 校验为完整 UMO；非法项告警一次并跳过。
+- `schedule_reminder_minutes` 取 0 表示到点提醒；扫描是定时的、时差不可信，到点模式下文案统一为「即将开始」，不按剩余分钟数报数。
 
 ## 外部契约
 
@@ -56,8 +58,8 @@ Python 3.10+，宿主为 AstrBot 4.29.4（稳定 API）。与 MaiBot 同构插�
 - 属性名不写死：状态、标题、日期按属性类型与常见命名定位（`notion_props.find_property` / `status_property` / `date_property`）。
 - 写入前必须过 `notion_props.property_payload`，由它拒绝只读类型与未知类型；错误以中文文本返回 LLM，不向上抛异常。
 - Notion 客户端按需构造，只在 `notion_token` 与 `notion_databases` 都有值时注册工具；未配置时插件照常启动。
-- AstrBot 4.29.4 的主动 Agent 路径：cron manager 构造 `CronMessageEvent`，主 Agent 按会话人格与历史生成正文，并调用 `send_message_to_user` 发送。
-- 4.30 计划提供 `ctx.agent`（`AgentService.run_turn`，默认由 Core 发送）。迁移时替换 `scheduling.py` 的任务说明组装，保留 `schedule_store.py` 与工具；在 4.29.4 上不得引用该接口。
+- 主动 Agent 投递：cron manager 取 job payload 的 session 与 note，经 `wake_main_agent` 构造 `AgentWakeupEvent` 投进事件队列，主 Agent 按该会话人格与历史生成正文，再经 `send_message_to_user` 发送；role 恒为 member。
+- 定时投递只走 cron manager 的 active job，不自建 prompt、不改用 `ctx.agent.run_turn`。
 
 ## 跨仓同步
 

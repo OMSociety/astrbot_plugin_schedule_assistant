@@ -7,36 +7,22 @@
 **あなたの頼れるスケジュール管理役** —— 朝のブリーフィング · 習慣リマインダー · LLM スケジュール管理 · Apple カレンダー双方向同期 · Notion ToDo 同期
 
 [![Version](https://img.shields.io/github/v/tag/OMSociety/astrbot_plugin_schedule_assistant?label=version&color=blue)](https://github.com/OMSociety/astrbot_plugin_schedule_assistant/releases)
-[![AstrBot](https://img.shields.io/badge/AstrBot-%E2%89%A5v4-green.svg)](https://github.com/AstrBotDevs/AstrBot)
+[![AstrBot](https://img.shields.io/badge/AstrBot-%E2%89%A54.30.0-green.svg)](https://github.com/AstrBotDevs/AstrBot)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/OMSociety/astrbot_plugin_schedule_assistant)](https://github.com/OMSociety/astrbot_plugin_schedule_assistant/stargazers)
 [![Issues](https://img.shields.io/github/issues/OMSociety/astrbot_plugin_schedule_assistant)](https://github.com/OMSociety/astrbot_plugin_schedule_assistant/issues)
 
-[機能](#機能) • [動作の仕組み](#動作の仕組み) • [クイックスタート](#クイックスタート) • [設定項目](#設定項目) • [LLM ツール](#llm-ツール) • [変更履歴](CHANGELOG.md)
+[動作の仕組み](#動作の仕組み) • [クイックスタート](#クイックスタート) • [設定項目](#設定項目) • [LLM ツール](#llm-ツール) • [変更履歴](CHANGELOG.md)
 
 </div>
 
-> 本プロジェクトは AI が執筆 · ロゴは Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
-
----
-
-## 機能
-
-| 機能 | 説明 |
-|------|------|
-| **フレームワーク任せの配信** | リマインダー本文は AstrBot のメイン Agent が対象セッションの人格と履歴で生成し、`send_message_to_user` で送信します。プレーンテキストのみ |
-| **毎日の朝ブリーフィング** | 天気 + 今後 24 時間の予定（ローカルと Apple）+ Notion ToDo を 1 通にまとめます |
-| **習慣リマインダー** | 入浴・就寝・水分補給の時刻を設定できます |
-| **予定リマインダー** | 予定開始の N 分前に、予定のメモを踏まえて通知します |
-| **LLM スケジュール管理** | 追加・削除・一覧・変更を自然言語で依頼できます（モデルが ISO 形式に変換） |
-| **Apple カレンダー双方向同期** | iCloud CalDAV の読み書き、重複排除と差分更新に対応 |
-| **Notion ToDo 同期** | 朝のブリーフィングに期限カウント（残り N 日 / 今日締切 / 期限超過）を表示 |
+> ロゴは Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
 
 ---
 
 ## 動作の仕組み
 
-リマインダーは AstrBot の主動 Agent 機構で配信されます。プラグインは時刻に合わせてデータとタスク説明を組み立て、フレームワークの `active job` に渡すだけです。フレームワークが対象セッションのメイン Agent を起動し、そのセッションの人格と履歴で本文を生成して `send_message_to_user` で送信します。
+リマインダーは AstrBot の主動 Agent 機構で配信されます。プラグインは時刻に合わせてデータとタスク説明を用意して active job に渡すだけで、cron manager が対象セッションのメイン Agent を起動し、そのセッションの人格と履歴で本文を生成して `send_message_to_user` で送信します。
 
 したがって口調はボットに設定した人格に従います。プラグイン側に別の人設設定はありません。
 
@@ -101,6 +87,8 @@ Notion の ToDo は朝のブリーフィングに期限カウント付きで表�
 
 AstrBot WebUI → プラグインマーケット → `schedule_assistant` を検索
 
+AstrBot 4.30.0 以降が必要です。
+
 > **ヒント：** 依存関係は `requirements.txt`（`aiohttp`、`python-dateutil`）にあります。AstrBot はプラグイン読み込み時に不足分を確認して導入します。
 
 ### 2. セッション一覧を設定
@@ -147,7 +135,7 @@ qq:GroupMessage:987654321
 | 項目 | 型 | 既定値 | 説明 |
 |------|----|--------|------|
 | `enable_schedule_reminder` | bool | `false` | 予定リマインダーの有効化 |
-| `schedule_reminder_minutes` | int | `10` | 何分前に通知するか。終日予定は対象外 |
+| `schedule_reminder_minutes` | int | `10` | 何分前に通知するか。`0` は開始時刻ちょうど。終日予定は対象外 |
 
 ### 習慣リマインダー
 

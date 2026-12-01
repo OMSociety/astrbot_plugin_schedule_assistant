@@ -150,7 +150,13 @@ class Scheduling:
                 name = f"{JOB_PREFIX}·日程提醒·{umo}·{item.id}·{start:%Y%m%d%H%M}"
                 if name in self._known_jobs:
                     continue
-                ahead = int(round((start - now).total_seconds() / 60))
+                # 提前量为 0 即到点提醒：扫描窗口可能提前几秒到几分钟触发，
+                # 文案统一按“即将开始”说，不按剩余分钟数报
+                ahead = (
+                    0
+                    if minutes_before == 0
+                    else int(round((start - now).total_seconds() / 60))
+                )
                 note = notices.schedule(
                     item_title=item.title,
                     time_label_text=notices.time_label(item),
@@ -158,7 +164,9 @@ class Scheduling:
                     item_context=item.context,
                     custom=self.settings.prompt_schedule,
                 )
-                await self._enqueue(name, umo, note, due, now)
+                await self._enqueue(
+                    name, umo, note, due, now, description=f"日程提醒：{item.title}"
+                )
 
     # ------------------------------------------------------------------ 喝水
 
@@ -181,7 +189,7 @@ class Scheduling:
                 note = notices.water(
                     current_time=f"{slot:%H:%M}", custom=self.settings.prompt_water
                 )
-                await self._enqueue(name, umo, note, slot, now)
+                await self._enqueue(name, umo, note, slot, now, description="喝水提醒")
 
     @staticmethod
     def _water_slots(
@@ -248,7 +256,7 @@ class Scheduling:
         stamp = now.strftime("%Y%m%d%H%M%S")
         name = f"{JOB_PREFIX}·推送·{kind}·{umo}·{stamp}"
         run_at = now + timedelta(seconds=self.DELIVERY_DELAY_SECONDS)
-        await self._enqueue(name, umo, note, run_at, now)
+        await self._enqueue(name, umo, note, run_at, now, description=f"推送：{kind}")
 
     # -------------------------------------------------------------- 任务登记
 
@@ -259,6 +267,7 @@ class Scheduling:
         note: str,
         run_at: datetime,
         now: datetime | None = None,
+        description: str | None = None,
     ) -> None:
         if name in self._known_jobs:
             return
@@ -272,6 +281,7 @@ class Scheduling:
                 name=name,
                 cron_expression=None,
                 payload={"session": umo, "note": note},
+                description=description,
                 timezone=self._timezone_key(),
                 persistent=False,
                 run_once=True,
@@ -298,6 +308,7 @@ class Scheduling:
                 self.settings.morning_report_time,
                 _DEFAULT_MORNING,
                 "早安",
+                "每日早安播报：天气、当天日程与待办，推送到目标会话",
                 self._on_morning,
             ),
             (
@@ -305,6 +316,7 @@ class Scheduling:
                 self.settings.bath_time,
                 _DEFAULT_BATH,
                 "洗澡",
+                "洗澡提醒：到点提示准备洗澡与衣物",
                 self._on_bath,
             ),
             (
@@ -312,10 +324,11 @@ class Scheduling:
                 self.settings.sleep_time,
                 _DEFAULT_SLEEP,
                 "睡觉",
+                "休息提醒：到点提示收尾并准备睡觉",
                 self._on_sleep,
             ),
         )
-        for enabled, value, fallback, label, handler in entries:
+        for enabled, value, fallback, label, description, handler in entries:
             if not enabled:
                 continue
             clock = _parse_clock(value, fallback)
@@ -324,6 +337,7 @@ class Scheduling:
                     name=f"{JOB_PREFIX}·{label}",
                     cron_expression=f"{clock.minute} {clock.hour} * * *",
                     handler=handler,
+                    description=description,
                     timezone=self._timezone_key(),
                     persistent=False,
                 )

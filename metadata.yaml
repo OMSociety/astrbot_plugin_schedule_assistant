@@ -1,9 +1,14 @@
 name: schedule_assistant
-desc: 你的贴心日程管家，支持早安播报、习惯提醒、LLM 智能日程管理、Apple 日历双向同步、Notion 数据库读写
-author: OMSociety
-version: 2.3.1
-repo: https://github.com/OMSociety/astrbot_plugin_schedule_assistant
 display_name: 日程提醒助手
+desc: 你的贴心日程管家，支持早安播报、习惯提醒、LLM 智能日程管理、Apple 日历双向同步、Notion 数据库读写
+short_desc: 早安播报与习惯提醒，日程可用自然语言增删改查，并能同步 Apple 日历与 Notion 待办
+version: 2.4.0
+author: OMSociety
+repo: https://github.com/OMSociety/astrbot_plugin_schedule_assistant
+category: productivity
+astrbot_version: ">=4.30.0"
+links:
+  issues: https://github.com/OMSociety/astrbot_plugin_schedule_assistant/issues
 tags:
   - 待办
   - 日历

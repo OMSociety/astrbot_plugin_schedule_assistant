@@ -7,30 +7,16 @@
 **你的贴心日程管家** —— 早安播报 · 习惯提醒 · LLM 日程管理 · Apple 日历双向同步 · Notion 待办同步
 
 [![Version](https://img.shields.io/github/v/tag/OMSociety/astrbot_plugin_schedule_assistant?label=version&color=blue)](https://github.com/OMSociety/astrbot_plugin_schedule_assistant/releases)
-[![AstrBot](https://img.shields.io/badge/AstrBot-%E2%89%A5v4-green.svg)](https://github.com/AstrBotDevs/AstrBot)
+[![AstrBot](https://img.shields.io/badge/AstrBot-%E2%89%A54.30.0-green.svg)](https://github.com/AstrBotDevs/AstrBot)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/OMSociety/astrbot_plugin_schedule_assistant)](https://github.com/OMSociety/astrbot_plugin_schedule_assistant/stargazers)
 [![Issues](https://img.shields.io/github/issues/OMSociety/astrbot_plugin_schedule_assistant)](https://github.com/OMSociety/astrbot_plugin_schedule_assistant/issues)
 
-[核心特性](#核心特性) • [功能概览](#功能概览) • [快速开始](#快速开始) • [配置项说明](#配置项说明) • [LLM 可调用工具](#llm-可调用工具) • [更新日志](CHANGELOG.md)
+[功能概览](#功能概览) • [快速开始](#快速开始) • [配置项说明](#配置项说明) • [LLM 可调用工具](#llm-可调用工具) • [更新日志](CHANGELOG.md)
 
 </div>
 
-> 本项目由 AI 编写 · 插件 Logo 来源于 Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
-
----
-
-## 核心特性
-
-| 特性 | 说明 |
-|------|------|
-| **全托管定时推送** | 提醒文本由 AstrBot 主 Agent 按目标会话的人格与历史生成，再经 `send_message_to_user` 发出，纯文本 |
-| **每日早安播报** | 天气 + 未来 24 小时日程（本地与 Apple）+ Notion 待办，一条消息搞定起床信息 |
-| **智能习惯提醒** | 洗澡 / 睡觉 / 喝水定时提醒，时间与开关可配置 |
-| **日程智能提醒** | 日程开始前 N 分钟推送，结合日程备注生成自然语言提醒 |
-| **LLM 日程管理** | 动嘴管日程：新增 / 删除 / 查询 / 修改；模型把口语时间转成 ISO 参数 |
-| **Apple 日历双向同步** | iCloud CalDAV 读取 + 写入，自动去重与增量更新 |
-| **Notion 待办同步** | 早安播报中附 DDL 倒计时（还剩 N 天 / 今天截止 / 已逾期） |
+> 插件 Logo 来源于 Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
 
 ---
 
@@ -38,7 +24,7 @@
 
 ### 推送方式
 
-定时提醒由 AstrBot 的主动 Agent 机制完成：插件只负责按时刻整理数据、写好任务说明，交给框架的 `active job`；框架唤醒目标会话的主 Agent，由它沿用该会话的人格与历史生成正文，并调用 `send_message_to_user` 发送。因此提醒语气会跟随你为机器人配置的人格，不需要在插件里另设人设。
+定时提醒由 AstrBot 的主动 Agent 机制完成：插件按时刻整理数据、写好任务说明交给 active job；cron manager 唤醒目标会话的主 Agent，由它沿用该会话的人格与历史生成正文并经 `send_message_to_user` 发送。因此提醒语气会跟随你为机器人配置的人格，不需要在插件里另设人设。
 
 推送全部为纯文本。投递失败按本次丢失处理，不自动重试，也不会重复补发。
 
@@ -101,6 +87,8 @@ Notion 待办会在每日早安播报中列出，并附 DDL 倒计时（还剩 N
 
 AstrBot WebUI → 插件市场 → 搜索 `schedule_assistant`
 
+需要 AstrBot 4.30.0 及以上。
+
 > **提示：** 依赖声明在插件 `requirements.txt`（`aiohttp` / `python-dateutil`）：AstrBot 加载与安装插件时会自动预检并补齐缺失依赖，通常无需手动安装。
 
 ### 第二步：填写会话名单
@@ -147,7 +135,7 @@ qq:GroupMessage:987654321
 | 配置项 | 类型 | 默认 | 说明 |
 |--------|------|------|------|
 | `enable_schedule_reminder` | bool | `false` | 日程智能提醒开关（默认关闭） |
-| `schedule_reminder_minutes` | int | `10` | 日程提前提醒分钟数（全天日程不提醒） |
+| `schedule_reminder_minutes` | int | `10` | 日程提前提醒分钟数，`0` 表示到点提醒（全天日程不提醒） |
 
 ### 习惯提醒设置
 

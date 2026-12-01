@@ -173,7 +173,7 @@ def load_settings(config: dict, global_config: dict | None = None) -> Settings:
         invalid_targets=tuple(invalid_targets),
         enable_schedule_reminder=as_bool(schedule.get("enable_schedule_reminder")),
         schedule_reminder_minutes=as_int(
-            schedule.get("schedule_reminder_minutes"), 10, 1
+            schedule.get("schedule_reminder_minutes"), 10, 0
         ),
         enable_morning_report=as_bool(habit.get("enable_morning_report"), True),
         morning_report_time=str(habit.get("morning_report_time") or "09:00").strip(),

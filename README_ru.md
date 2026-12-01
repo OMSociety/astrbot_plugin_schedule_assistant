@@ -7,36 +7,22 @@
 **Ваш заботливый помощник по расписанию** — утренняя сводка · напоминания о привычках · управление расписанием через LLM · двусторонняя синхронизация Apple Календаря · задачи Notion
 
 [![Version](https://img.shields.io/github/v/tag/OMSociety/astrbot_plugin_schedule_assistant?label=version&color=blue)](https://github.com/OMSociety/astrbot_plugin_schedule_assistant/releases)
-[![AstrBot](https://img.shields.io/badge/AstrBot-%E2%89%A5v4-green.svg)](https://github.com/AstrBotDevs/AstrBot)
+[![AstrBot](https://img.shields.io/badge/AstrBot-%E2%89%A54.30.0-green.svg)](https://github.com/AstrBotDevs/AstrBot)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/OMSociety/astrbot_plugin_schedule_assistant)](https://github.com/OMSociety/astrbot_plugin_schedule_assistant/stargazers)
 [![Issues](https://img.shields.io/github/issues/OMSociety/astrbot_plugin_schedule_assistant)](https://github.com/OMSociety/astrbot_plugin_schedule_assistant/issues)
 
-[Возможности](#возможности) • [Как это работает](#как-это-работает) • [Быстрый старт](#быстрый-старт) • [Настройки](#настройки) • [Инструменты LLM](#инструменты-llm) • [История изменений](CHANGELOG.md)
+[Как это работает](#как-это-работает) • [Быстрый старт](#быстрый-старт) • [Настройки](#настройки) • [Инструменты LLM](#инструменты-llm) • [История изменений](CHANGELOG.md)
 
 </div>
 
-> Проект написан ИИ · Логотип с Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
-
----
-
-## Возможности
-
-| Возможность | Описание |
-|-------------|----------|
-| **Доставка силами фреймворка** | Текст напоминания создаёт основной Agent AstrBot с учётом личности и истории целевой сессии, затем отправляет через `send_message_to_user`. Только простой текст |
-| **Ежедневная утренняя сводка** | Погода + расписание на 24 часа (локальное и Apple) + задачи Notion в одном сообщении |
-| **Напоминания о привычках** | Душ, сон и вода с настраиваемым временем и переключателями |
-| **Напоминания о событиях** | За N минут до начала события с учётом заметки |
-| **Управление расписанием через LLM** | Добавление, удаление, список и изменение на естественном языке |
-| **Двусторонняя синхронизация Apple Календаря** | Чтение и запись iCloud CalDAV с дедупликацией и добавочными обновлениями |
-| **Синхронизация задач Notion** | Обратный отсчёт срока в утренней сводке (осталось N дней / сегодня / просрочено) |
+> Логотип с Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
 
 ---
 
 ## Как это работает
 
-Напоминания доставляет механизм проактивного Agent в AstrBot. Плагин лишь собирает данные и пояснение к задаче в нужный момент и передаёт его в `active job`. Фреймворк запускает основной Agent целевой сессии, тот пишет сообщение с учётом личности и истории этой сессии и отправляет его через `send_message_to_user`.
+Напоминания доставляет механизм проактивного Agent в AstrBot: плагин собирает данные и описание задачи и передаёт их в active job, cron manager пробуждает главного Agent целевой сессии, который пишет текст с учётом её персоны и истории и отправляет его через `send_message_to_user`.
 
 Поэтому тон зависит от личности, настроенной для бота; отдельной личности в плагине нет.
 
@@ -101,6 +87,8 @@
 
 AstrBot WebUI → Магазин плагинов → найти `schedule_assistant`
 
+Требуется AstrBot 4.30.0 или новее.
+
 > **Подсказка:** зависимости объявлены в `requirements.txt` (`aiohttp`, `python-dateutil`). AstrBot проверяет и устанавливает недостающие при загрузке плагина.
 
 ### 2. Список сессий
@@ -147,7 +135,7 @@ qq:GroupMessage:987654321
 | Параметр | Тип | По умолчанию | Описание |
 |----------|-----|--------------|----------|
 | `enable_schedule_reminder` | bool | `false` | Включить напоминания |
-| `schedule_reminder_minutes` | int | `10` | За сколько минут; события на весь день пропускаются |
+| `schedule_reminder_minutes` | int | `10` | За сколько минут, `0` — в момент начала; события на весь день пропускаются |
 
 ### Напоминания о привычках
 

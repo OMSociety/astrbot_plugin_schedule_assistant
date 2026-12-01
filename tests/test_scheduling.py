@@ -123,6 +123,8 @@ def test_basic_jobs_registered():
         names = {job["name"] for job in cron.basic}
         assert names == {"日程助手·早安", "日程助手·洗澡", "日程助手·睡觉"}
         assert all(job["persistent"] is False for job in cron.basic)
+        # 面板按 description 展示，缺了会回落成 job_id 串
+        assert all(job["description"] for job in cron.basic)
 
     asyncio.run(scenario())
 
@@ -175,5 +177,29 @@ def test_push_enqueued_after_delay():
         assert job["persistent"] is False
         assert job["payload"]["session"] == UMO
         assert job["payload"]["note"] == "洗澡啦"
+        assert job["description"] == "推送：洗澡"
+
+    asyncio.run(scenario())
+
+
+def test_schedule_scan_zero_lead_time_fires_at_start():
+    now = datetime(2026, 9, 10, 9, 0, tzinfo=TZ)
+    item = ScheduleItem.create(
+        title="拿衣服", time=(now + timedelta(minutes=2)).strftime("%Y-%m-%d %H:%M")
+    )
+    scheduling, cron = _make(
+        items={UMO: [item]},
+        target_umos=(UMO,),
+        enable_schedule_reminder=True,
+        schedule_reminder_minutes=0,
+    )
+
+    async def scenario():
+        await scheduling._scan_schedules(now)
+        assert len(cron.active) == 1
+        job = cron.active[0]
+        # 提前量为 0 时按“即将开始”叙述，不按扫描窗口的剩余分钟数报
+        assert "即将开始" in job["payload"]["note"]
+        assert job["description"].startswith("日程提醒：")
 
     asyncio.run(scenario())

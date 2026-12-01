@@ -4,10 +4,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from astrbot.api import logger
-from astrbot.core.agent.run_context import ContextWrapper
-from astrbot.core.agent.tool import FunctionTool
-from astrbot.core.astr_agent_context import AstrAgentContext
+from astrbot.api import FunctionTool, logger
+from astrbot.api.agents import AstrAgentContext, ContextWrapper
 from pydantic import Field
 from pydantic.dataclasses import dataclass
 
@@ -144,10 +142,7 @@ class CreateScheduleTool(FunctionTool[AstrAgentContext]):
     """创建新日程工具"""
 
     name: str = "create_schedule"
-    description: str = (
-        "创建新日程。用户要添加日程安排时调用。仅创建本地日程，不同步到 Notion。"
-        "仅在插件配置的 user_umos 会话中可用。"
-    )
+    description: str = "创建日程。用户要添加日程安排时调用。"
     parameters: dict = Field(
         default_factory=lambda: {
             "type": "object",
@@ -160,7 +155,7 @@ class CreateScheduleTool(FunctionTool[AstrAgentContext]):
                     "type": "string",
                     "description": (
                         "开始时间，ISO 8601 格式，如「2026-09-10 14:30」；"
-                        "全天日程可直接给日期「2026-09-10」"
+                        "全天日程给日期「2026-09-10」，并把 all_day 设为 true"
                     ),
                 },
                 "end": {
@@ -279,10 +274,7 @@ class DeleteScheduleTool(FunctionTool[AstrAgentContext]):
     """删除日程工具"""
 
     name: str = "delete_schedule"
-    description: str = (
-        "删除日程。用户要取消或删除日程时调用。给日程 ID 精确删除，或给标题关键词按模糊匹配删除。"
-        "仅在插件配置的 user_umos 会话中可用。"
-    )
+    description: str = "删除日程。用户要取消或删除日程时调用。给日程 ID 精确删除，或给标题关键词按模糊匹配删除。"
     parameters: dict = Field(
         default_factory=lambda: {
             "type": "object",
@@ -389,10 +381,7 @@ class ListSchedulesTool(FunctionTool[AstrAgentContext]):
     """查看日程列表工具"""
 
     name: str = "list_schedules"
-    description: str = (
-        "查看日程列表。用户要查看自己有哪些日程安排时调用。按开始时间升序返回，可指定看未来几天。"
-        "仅在插件配置的 user_umos 会话中可用。"
-    )
+    description: str = "查看日程列表。用户要查看自己有哪些日程安排时调用。按开始时间升序返回，可指定看未来几天。"
     parameters: dict = Field(
         default_factory=lambda: {
             "type": "object",
@@ -484,10 +473,7 @@ class UpdateScheduleTool(FunctionTool[AstrAgentContext]):
     """修改日程工具"""
 
     name: str = "update_schedule"
-    description: str = (
-        "修改日程。用户要修改日程的时间、标题或备注时调用。只给要改的字段，其余保持不变。"
-        "仅在插件配置的 user_umos 会话中可用。"
-    )
+    description: str = "修改日程。用户要修改日程的时间、标题或备注时调用。只给要改的字段，其余保持不变。"
     parameters: dict = Field(
         default_factory=lambda: {
             "type": "object",
