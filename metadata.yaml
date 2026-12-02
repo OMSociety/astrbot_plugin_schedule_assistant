@@ -5,7 +5,7 @@ short_desc: 早安播报与习惯提醒，日程可用自然语言增删改查�
 version: 2.4.0
 author: OMSociety
 repo: https://github.com/OMSociety/astrbot_plugin_schedule_assistant
-category: 生活
+category: 效率
 astrbot_version: ">=4.30.0"
 links:
   issues: https://github.com/OMSociety/astrbot_plugin_schedule_assistant/issues
