@@ -16,8 +16,6 @@
 
 </div>
 
-> Логотип с Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
-
 ---
 
 ## Как это работает
@@ -378,11 +376,6 @@ qq:GroupMessage:987654321
 
 Если плагин полезен, поставьте Star. Issues и pull requests приветствуются.
 
-- [AstrBot](https://github.com/AstrBotDevs/AstrBot)
-- Логотип с Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
+## Лицензия и благодарности
 
-## Лицензия
-
-Проект распространяется по лицензии [MIT-NA (MIT No Anthropic)](LICENSE).
-
-[@OMSociety](https://github.com/OMSociety)
+Проект поддерживается [OMSociety](https://github.com/OMSociety) и распространяется по лицензии [MIT-NA](LICENSE). Материалы третьих лиц распространяются на условиях соответствующих лицензий. См. [источники и благодарности](NOTICE.md).

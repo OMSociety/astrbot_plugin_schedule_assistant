@@ -16,8 +16,6 @@
 
 </div>
 
-> ロゴは Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
-
 ---
 
 ## 動作の仕組み
@@ -378,11 +376,6 @@ qq:GroupMessage:987654321
 
 役に立ったら Star をお願いします。Issue と Pull Request も歓迎です。
 
-- [AstrBot](https://github.com/AstrBotDevs/AstrBot)
-- ロゴは Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
+## ライセンスと謝辞
 
-## ライセンス
-
-本プロジェクトは [MIT-NA（MIT No Anthropic）ライセンス](LICENSE) で公開されています。
-
-[@OMSociety](https://github.com/OMSociety)
+本プロジェクトは [OMSociety](https://github.com/OMSociety) が保守し、[MIT-NA](LICENSE) ライセンスで公開しています。第三者の著作物にはそれぞれのライセンスが適用されます。詳しくは[出典と謝辞](NOTICE.md)をご覧ください。

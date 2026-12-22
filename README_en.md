@@ -16,8 +16,6 @@
 
 </div>
 
-> Logo from Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
-
 ---
 
 ## How it works
@@ -378,11 +376,6 @@ Updates properties, or archives and restores a page.
 
 If this plugin helps you, please consider a Star. Issues and pull requests are welcome.
 
-- [AstrBot](https://github.com/AstrBotDevs/AstrBot)
-- Logo from Pixiv Pid: [130776279](https://www.pixiv.net/artworks/130776279)
+## License and acknowledgments
 
-## License
-
-This project is licensed under the [MIT-NA (MIT No Anthropic) License](LICENSE).
-
-[@OMSociety](https://github.com/OMSociety)
+[OMSociety](https://github.com/OMSociety) maintains this project under the [MIT-NA](LICENSE) license. Third-party materials remain under their respective licenses. See [Sources and acknowledgments](NOTICE.md).
